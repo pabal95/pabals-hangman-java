@@ -21,29 +21,31 @@ public class Problem3 extends BaseClass {
         // Start Solution Edits
 
         //pa478, 9/29/2025 5:27PM
-        // for (int i = 0;i < arr.length; i ++) {
-        //     // i searched this online because it would give some long thing that wasnt a string. (just the first line not the switch case)
-        //      String theClass = arr[i].getClass().getSimpleName();
-        //      switch (theClass) {
-        //         case Integer:
-        //              make positive using Math.abs and typecasting because the original parameter is Object[]
-
-        //              break;
-        //         case Float:
-        //              same thing above
-        //              break;
-        //         case Double:
-        //              same thing above
-        //              break;
-        //         case String:
-        //              PARSE
-        //              then the same thing but we make it double, to be safe.
-        //              break;
-        //
-        //          default:
-        //              throw new AssertionError(); // idk why this came here vscode just added it
-        //      }
-        // }
+        for (int i = 0;i < arr.length; i ++) {
+            Object element = arr[i];
+            // i searched this online because it would give some long thing that wasnt a string. (just the first line not the switch case)
+             String theClass = arr[i].getClass().getSimpleName();
+             switch (theClass) {
+                case "Integer":
+                     //make positive using Math.abs and typecasting because the original parameter is Object[]
+                    output[i] = Math.abs((Integer) arr[i]); 
+                     break;
+                case "Float":
+                    output[i] = Math.abs((Integer) arr[i]);
+                     break;
+                case "Double":
+                    output[i] = Math.abs((Integer) arr[i]);
+                     break;
+                case "String":
+                     double converted = Double.parseDouble((String)element);
+                    output[i] = String.valueOf(Math.abs((Double) converted));
+                     //then the same thing but we make it double, to be safe.
+                     break;
+        
+                 default:
+                     throw new AssertionError(); // idk why this came here vscode just added it
+             }
+        }
            
              
         
@@ -56,7 +58,7 @@ public class Problem3 extends BaseClass {
     }
 
     public static void main(String[] args) {
-        final String ucid = "mt85"; // <-- change to your UCID
+        final String ucid = "pa478"; // <-- change to your UCID
         // no edits below this line
         printHeader(ucid, 3);
         bePositive(array1, 1);
