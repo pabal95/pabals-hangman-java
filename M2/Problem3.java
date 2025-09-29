@@ -28,13 +28,13 @@ public class Problem3 extends BaseClass {
              switch (theClass) {
                 case "Integer":
                      //make positive using Math.abs and typecasting because the original parameter is Object[]
-                    output[i] = Math.abs((Integer) arr[i]); 
+                    output[i] = Math.abs((Integer) element); 
                      break;
                 case "Float":
-                    output[i] = Math.abs((Integer) arr[i]);
+                    output[i] = Math.abs((Float) element);
                      break;
                 case "Double":
-                    output[i] = Math.abs((Integer) arr[i]);
+                    output[i] = Math.abs((Double) element);
                      break;
                 case "String":
                      double converted = Double.parseDouble((String)element);
@@ -43,7 +43,7 @@ public class Problem3 extends BaseClass {
                      break;
         
                  default:
-                     throw new AssertionError(); // idk why this came here vscode just added it
+                     throw new AssertionError(); // idk why this came here vscode just auto added it
              }
         }
            
