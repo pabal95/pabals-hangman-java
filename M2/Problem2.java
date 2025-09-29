@@ -20,11 +20,18 @@ public class Problem2 extends BaseClass {
         // Step 3: Add code to solve the problem (add/commit as needed)
         double total = 0;
         // Start Solution Edits
+
+        //pa478, 9/29/2025 & 5:01PM
         // Solve Challenge 1 here
-        
+
+        //add all values here. 
+        // for (int i = 0; i < arr.length; i++) {
+        //     total += arr[i];
+        // }
       
         // Solve Challenge 2 here
-        Object modifiedTotal = "?";
+
+        //String modifiedTotal = String.format("%s2f", total); // format to two decimal places
 
         // End Solution Edits
         System.out.println("Total Raw Value: " +total);
@@ -34,7 +41,7 @@ public class Problem2 extends BaseClass {
     }
 
     public static void main(String[] args) {
-        final String ucid = "mt85"; // <-- change to your UCID
+        final String ucid = "pa478"; // <-- change to your UCID
         // no edits below this line
         printHeader(ucid, 2);
         sumValues(array1, 1);
