@@ -25,13 +25,13 @@ public class Problem2 extends BaseClass {
         // Solve Challenge 1 here
 
         //add all values here. 
-        // for (int i = 0; i < arr.length; i++) {
-        //     total += arr[i];
-        // }
+        for (int i = 0; i < arr.length; i++) {
+            total += arr[i];
+        }
       
         // Solve Challenge 2 here
 
-        //String modifiedTotal = String.format("%s2f", total); // format to two decimal places
+        String modifiedTotal = String.format("%.2f", total); // format to two decimal places
 
         // End Solution Edits
         System.out.println("Total Raw Value: " +total);
