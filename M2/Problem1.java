@@ -26,18 +26,32 @@ public class Problem1 extends BaseClass {
 
         //have a for each loop sifting through the array and grab odd number via if statement modulus (if there is a remainder).
         // also have the numbers PRINT instead of PRINTLN
-        /*
-         * Something like..
-         * for(int i  = 0; i < arr.length; i++ ) {
-         *      if (i == (arr.length - 1)) {
-         *          System.out.print(arr[i]);
-         *      }
-         *      else if (num % 2 != 0) {
-         *   
-         *          System.out.print(arr[i] + ", "); //trying something fancy
-         *      }
-         * }
-         */
+
+        //PREVIOUS CODE
+        //  for(int i  = 0; i < arr.length; i++ ) {
+        //       if (i == (arr.length - 1 ) & arr[i] != 0) {   // this whole block is just for not putting a comma afterward. 
+        //            System.out.print(arr[i]);
+        //        }
+        //       else if (arr[i] % 2 != 0 & arr[i] != 0) {   // this is for checking whether its an odd number. 
+            
+        //            System.out.print(arr[i] + ", "); 
+        //        }
+        //   }
+
+        //redid this whole thing because i noticed
+        //it was still printing commas after printing arr[i] in the last valid conditional iteration
+        boolean comma = false; //have a comma set to false for the first part so that the number prints, THEN the commas print afterward. 
+           for(int i  = 0; i < arr.length; i++ ) {
+              if (arr[i] % 2 != 0 & arr[i] != 0) {   // this whole block is just for not putting a comma afterward. 
+                   if (comma) {
+                    System.out.print(", ");
+                   }
+                   System.out.print(arr[i]);
+                   comma = true;
+               }
+              
+          }
+         
 
         // End Solution Edits
         System.out.println("");
