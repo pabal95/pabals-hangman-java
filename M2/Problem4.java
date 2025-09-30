@@ -29,56 +29,58 @@ public class Problem4 extends BaseClass {
         String placeholderForModifiedPhrase = "";
         String placeholderForMiddleCharacters = "";
         
-        for(int i = 0; i <arr.length; i++){
+        for (int i = 0; i < arr.length; i++) {
             // Start Solution Edits
             
             //pa478, 9/29/2025 6:57PM
-            /*
-             * HOW TO GET SPECIAL CHARACTERS OUT!!!!
-             * for (int i = 0; i < arr.length; i++) { //loop through each word
-             *      String word = arr[i]; //dont feel like typing out arr[i]
-             * 
-             *      String cleanString = ""; // has to be in the loop to reset with each iteration
-             * 
-             *      for(int j = 0; i < word.length; i++) {          // looping through each letter
-             *          char character = word.charAt(j);            //grabbing each character
-             *          if character is a letter or a digit or a space {
-             *          cleanString += character; // each clean character gets added
-             *          }
-             *      }
-             *      //title case and removing leadingSPACES!!!!!!!
-             *      //this is lowkey similar to problem1
-             *      String titleCaseWord = ""; same deal. 
-             *      boolean lastSpace = true; <-- similar to problem 1, set to true to get the first letter capital and to make sure title cases are accurate.
-             *      for(int k = 0; k < word.length; k++) {          // looping through each letter
-             *          char character = word.charAt(k);            //grabbing each character
-             *          if character is not a space {
-             *              if the last character was space {
-             *                  capitalize
-             *              }
-             *              if the last character was not a space {
-             *                  lowercase
-             *              }
-             *             if current char is a space {
-             *                  if the last character was not a space {
-             *                     add to titleCaseword
-             *                     }
-             *                  else last letter was a space = true. 
-             *          }
-             *          }
-             *          
-             *          
-             *      }
-             *      
-             * }
-             * 
-             * 
-             * 
-             *      
-             * 
-             */
+            
+            //HOW TO GET SPECIAL CHARACTERS OUT!!!!
+            String word = arr[i]; // current string from array
+            String cleanString = ""; // has to be in the loop to reset with each iteration
+
+            // loop through each letter to remove special characters
+            for (int k = 0; k < word.length(); k++) {
+                char character = word.charAt(k); // grabbing each character
+                if (Character.isLetterOrDigit(character) || character == ' ') {
+                    cleanString += character; // each clean character gets added
+                }
+            }
+
+            // title case and removing leadingSPACES!!!!!!!
+            // this is lowkey similar to problem1
+            String titleCaseWord = ""; // same deal, reset each iteration
+            boolean lastSpace = true; //<-- similar to problem 1, set to true to get the first letter capital and to make sure title cases are accurate.
+
+            // looping through each letter of the cleaned string
+            for (int l = 0; l < cleanString.length(); l++) {
+                char character = cleanString.charAt(l); // grabbing each character
+                // ONLY IF THE CHARACTER IS NOT A SPACE!!!!
+                if (character != ' ') {
+                    if (lastSpace) {
+                        titleCaseWord += Character.toUpperCase(character); // uppercase if there was space before it.
+                    } else {
+                        titleCaseWord += Character.toLowerCase(character); // lowercase if the last was not a space but a character
+                    }
+                    lastSpace = false; // after evaluation we can say it wasn't a space because it HAS to be a letter.
+                } else { // has to be a space
+                    if (!lastSpace) {
+                        titleCaseWord += character; // add space if the last character was not a space
+                    }
+                    lastSpace = true; // don't add the space and set the thing to TRUE for next iteration
+                }
+            }
+
+            // trim leading/trailing spaces
+           placeholderForModifiedPhrase = titleCaseWord.trim();
+
+             
+             
+             
+                  
+             
+             
              // End Solution Edits
-            System.out.println(String.format("Index[%d] \"%s\" | Middle: \"%s\"",i, placeholderForModifiedPhrase, placeholderForMiddleCharacters));
+            System.out.println(String.format("Index[%d] \"%s\"",i, placeholderForModifiedPhrase));
         }
 
        
