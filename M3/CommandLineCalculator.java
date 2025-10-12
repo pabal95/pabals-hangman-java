@@ -61,7 +61,6 @@ public class CommandLineCalculator extends BaseClass {
                 result = num1 - num2;
             }
             
-            
             //checking the decimal length if any is within the two numbers
             int decimalCount1 = 0;
             int decimalCount2 = 0;
@@ -77,12 +76,10 @@ public class CommandLineCalculator extends BaseClass {
             //i would have done each comparison such as 1 < 2, or 1 > 2 , or even 1 == 2 but max covers a lot. 
             int finalDecimalCount = Math.max(decimalCount1, decimalCount2);
             //operator check
-            
 
             // generate the equation result 
             String printResult = String.format("%." + finalDecimalCount + "f", result);
             System.out.println(printResult);
-            
 
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
