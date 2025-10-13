@@ -38,7 +38,7 @@ public class MadLibsGenerator extends BaseClass {
         }
         List<String> lines = new ArrayList<>();
         // Start edits
-        //pa478 @ 10/13/25 3:05PM
+        //pa478 @ 10/13/25 3:05PM, i realized this was problem 3 after commit time 4:14PM
 
         // okay we know there are five stories to get from. I took the liberty to search up methods to get this in an array, listFiles() seems to be good.
 
