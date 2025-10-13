@@ -32,6 +32,7 @@ public class SlashCommandHandler extends BaseClass {
         Random random = new Random();
 
         while (true) {
+            //pa478 forgot to write the time but 10/13/2025, est. 5:00PM
             System.out.print("Enter command: ");
             // get entered text
             String userInput = scanner.nextLine();
