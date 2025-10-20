@@ -10,6 +10,8 @@ import java.util.function.Consumer;
 
 import M4.Part3HW.TextFX.Color;
 
+
+
 /**
  * A server-side representation of a single client
  */
@@ -201,6 +203,16 @@ public class ServerThread extends Thread {
                         server.handleReverseText(this, relevantText);
                         wasCommand = true;
                         break;
+
+                    //adding a case.
+                    case "flip":
+                        server.handleCoinFlip(this);
+                        wasCommand = true;
+                        break;
+
+                        //PABAL WAS HERE
+                        //pa478 @4:06PM, after adding flip command in client.java 10/20/25
+                        
                     // added more cases/breaks as needed for other commands
                     default:
                         break;

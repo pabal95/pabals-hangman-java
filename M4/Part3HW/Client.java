@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 
 import M4.Part3HW.TextFX.Color;
 
+
 /**
  * Demoing bi-directional communication between client and server in a
  * multi-client scenario
@@ -121,7 +122,15 @@ public class Client {
             String[] commandData = { Constants.COMMAND_TRIGGER, "reverse", text };
             sendToServer(String.join(",", commandData));
             wasCommand = true;
+        } else if (text.startsWith("/flip")) { // MY EDIT! essentially the same thing as reverse.
+            String[] commandData = { Constants.COMMAND_TRIGGER, "flip", text};
+            sendToServer(String.join(",",commandData));
+            wasCommand = true;
+
+            //PABAL WAS HERE
+            //pa478 @ 3:59PM 10/20/25
         }
+        
         return wasCommand;
     }
 

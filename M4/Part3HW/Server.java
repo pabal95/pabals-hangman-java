@@ -5,6 +5,11 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ConcurrentHashMap;
 
+//new import
+import java.util.Random;
+
+
+
 public class Server {
     private int port = 3000;
     // connected clients
@@ -12,6 +17,7 @@ public class Server {
     // the Long will be a unique client identifier, and ServerThread is the instance
     private final ConcurrentHashMap<Long, ServerThread> connectedClients = new ConcurrentHashMap<>();
     private boolean isRunning = true;
+    private Random randomNumberGenerator = new Random();
 
     private void start(int port) {
         this.port = port;
@@ -125,6 +131,24 @@ public class Server {
         sb.reverse();
         String rev = sb.toString();
         relay(sender, rev);
+    }
+
+    //ADDING THE FLIP!!!
+
+    protected synchronized void handleCoinFlip( ServerThread sender ) {
+        int number = randomNumberGenerator.nextInt(0,2);
+        String result = "";
+        if (number == 0) {
+            result = "heads";
+        }
+        else result = "tails";
+
+        String message = String.format("flipped a coin and got %s", result);
+
+        relay(sender, message);
+
+        //pa478 @4:08 realizing this is where all the method logic happens. 10/20/25
+        //pabal was indeed here
     }
 
     protected synchronized void handleMessage(ServerThread sender, String text) {
