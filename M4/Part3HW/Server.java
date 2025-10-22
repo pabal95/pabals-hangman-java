@@ -185,6 +185,25 @@ public class Server {
         //pa478 was here @ 5:55PM 10/20/25
     }
 
+    protected synchronized void handleShuffleText(ServerThread sender, String text) {
+        char[] characters = text.toCharArray(); //shuffling the characters but first put in array.
+
+        for (int i=0; i < characters.length; i++) {
+            int randomIndex = randomNumberGenerator.nextInt(characters.length);
+            char temp = characters[i];
+            characters[i] = characters[randomIndex];
+            characters[randomIndex] = temp;
+        }
+        // did not know I could simply do this, I was gonna forloop each string and continuously concatenate
+        String shuffledText = new String(characters); 
+
+        String message = String.format("Shuffled: %s", shuffledText);
+
+        relay(sender,message);
+
+        //pa478 was here 10:06 @ 10/21/2025
+    }
+
     protected synchronized void handleMessage(ServerThread sender, String text) {
         relay(sender, text);
     }

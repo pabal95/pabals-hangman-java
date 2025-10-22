@@ -152,6 +152,20 @@ public class Client {
 
             //PABAL WAS HERE
             //pa478 @5:09PM 10/20/25
+        } else if (text.startsWith("/shuffle")) {
+            String message = text.replace("/shuffle", "").trim();
+            if (!message.isEmpty()) {
+                //if the message is.. there.
+                String[] commandData = {Constants.COMMAND_TRIGGER, "shuffle", message};
+                sendToServer(String.join(",", commandData));
+                wasCommand = true;
+            }
+            else {
+                System.out.println("Shuffle failed. Usage: /shuffle message");
+                wasCommand = true;
+            }
+
+            //pa478 was here 10:06 @ 10/21/2025
         }
 
 

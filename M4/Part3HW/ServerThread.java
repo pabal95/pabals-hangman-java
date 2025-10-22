@@ -217,7 +217,7 @@ public class ServerThread extends Thread {
                     case "pm":
                         if (commandData.length >= 4) { //adding a bit of padding so that it for sure runs
                             //assuming it's correct, it should be [cmd], pm, targetID, message
-                            String targetIDStr = commandData[2];
+                            String targetIDStr = commandData[2].trim();
 
                             //grabbing the private message via copyofrange which just takes it from commanddata lazily. searched this
                             //up and asked gemini about it. 
@@ -227,13 +227,30 @@ public class ServerThread extends Thread {
                                 long targetID = Long.parseLong(targetIDStr); 
                                 server.handlePrivateMessage(this, targetID, pmMessage);
                                 wasCommand = true;
-                            } catch (Exception e) { // in case the ID is not right
-                                System.out.println("Something went wrong check the code. ");
+                            } catch (NumberFormatException e) { // in case the ID is not right
+                                info("PM failed: Invalid target ID format: " + targetIDStr);
+                                sendToClient(TextFX.colorize("Server: PM failed. Invalid ID format.", Color.RED));
+                                wasCommand = true;
                             }
                         }
                         else {
                             info("PM Failed. Missing target ID or message");
-                            sendToClient(TextFX.colorize("Server PM failed. usage: /pm target message", Color.RED)); 
+                            sendToClient(TextFX.colorize("Server PM failed. usage: /pm target message", Color.RED));
+                            wasCommand = true; 
+                        }
+                        //pa478 was here 10:06 @ 10/21/2025
+                        break;
+                    case "shuffle" :
+                        if (commandData.length >= 3) {
+
+                            String messageToShuffle = String.join(" ", Arrays.copyOfRange(commandData,
+                            2, commandData.length));
+                            server.handleShuffleText(this, messageToShuffle);
+                            wasCommand = true;
+                        }
+                        else {
+                            info("Shuffle failed: Missing message.");
+                            wasCommand = true;
                         }
                         break;
                     default:
