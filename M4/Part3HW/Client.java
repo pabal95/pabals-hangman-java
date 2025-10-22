@@ -129,7 +129,32 @@ public class Client {
 
             //PABAL WAS HERE
             //pa478 @ 3:59PM 10/20/25
+        } else if(text.startsWith("/pm")) {
+
+            // because pm is not a simple command we have to do a few things.
+            //usage of pm is /pm target message
+
+            String[] parts = text.split(" ", 3); //split and keep it to three for longer text
+            
+            if (parts.length < 3) {
+                System.out.println("Usage: /pm target message");
+                wasCommand = true;
+            }
+            else {
+                String selectedID = parts[1].trim(); //in case of leading spaces
+                String message = parts[2].trim();
+
+                String[] commandData = {Constants.COMMAND_TRIGGER, "pm", selectedID, message};
+                sendToServer(String.join(",",commandData));
+                wasCommand = true;
+            }
+            
+
+            //PABAL WAS HERE
+            //pa478 @5:09PM 10/20/25
         }
+
+
         
         return wasCommand;
     }

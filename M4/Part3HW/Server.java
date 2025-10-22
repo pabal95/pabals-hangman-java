@@ -151,6 +151,40 @@ public class Server {
         //pabal was indeed here
     }
 
+    protected synchronized void handlePrivateMessage(ServerThread sender, long targetID, String pMessage) {
+        String senderID = String.format("User[%s]", sender.getClientId()); //grabbing the username
+
+        String privateMessage = String.format("PM from %s: %s", senderID, pMessage); //formatting
+
+        ServerThread target = connectedClients.get(targetID); //getting the person to send this to
+
+        //checking for send
+        boolean sent = false;
+
+        if(target != null) {
+            //just checking if it can send it. 
+            boolean success = target.sendToClient(TextFX.colorize(privateMessage, TextFX.Color.GREEN)); 
+
+            if (success) {
+                sent = true;
+            }
+            else {
+                System.out.println("Wasnt sent, user must be gone");
+                disconnect(target);
+            }
+        }
+
+        if (sent) {
+            String confirmationMessage = String.format("PM to User[%s] sent: %s", targetID, pMessage);
+            sender.sendToClient(TextFX.colorize(confirmationMessage,TextFX.Color.PURPLE));
+        }
+        else {
+            String failureMessage = String.format("PM failed: User[%s] not found or disconnected.", targetID);
+            sender.sendToClient(TextFX.colorize(failureMessage, TextFX.Color.RED));
+        }
+        //pa478 was here @ 5:55PM 10/20/25
+    }
+
     protected synchronized void handleMessage(ServerThread sender, String text) {
         relay(sender, text);
     }

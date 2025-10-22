@@ -212,8 +212,30 @@ public class ServerThread extends Thread {
 
                         //PABAL WAS HERE
                         //pa478 @4:06PM, after adding flip command in client.java 10/20/25
-                        
+
                     // added more cases/breaks as needed for other commands
+                    case "pm":
+                        if (commandData.length >= 4) { //adding a bit of padding so that it for sure runs
+                            //assuming it's correct, it should be [cmd], pm, targetID, message
+                            String targetIDStr = commandData[2];
+
+                            //grabbing the private message via copyofrange which just takes it from commanddata lazily. searched this
+                            //up and asked gemini about it. 
+                            String pmMessage = String.join(",", Arrays.copyOfRange(commandData, 3,commandData.length));
+
+                            try {
+                                long targetID = Long.parseLong(targetIDStr); 
+                                server.handlePrivateMessage(this, targetID, pmMessage);
+                                wasCommand = true;
+                            } catch (Exception e) { // in case the ID is not right
+                                System.out.println("Something went wrong check the code. ");
+                            }
+                        }
+                        else {
+                            info("PM Failed. Missing target ID or message");
+                            sendToClient(TextFX.colorize("Server PM failed. usage: /pm target message", Color.RED)); 
+                        }
+                        break;
                     default:
                         break;
                 }
