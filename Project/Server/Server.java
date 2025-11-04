@@ -48,7 +48,10 @@ public enum Server {
             e.printStackTrace();
         }
     }
-
+    //pa478 @ 4:27 PM for Section #1 in homework. 11/3/2025
+    //as the server starts via command-line (and in main via server.start(port)), we get the messages printed but also
+    //error handling as the server starts and the first room is initialized for sockets to join in as the server is listening
+    //for clients that are looking to join. 
     private void start(int port) {
         this.port = port;
         // server listening
@@ -84,6 +87,11 @@ public enum Server {
      * 
      * @param serverThread
      */
+
+     //pa478 @ 5:30PM 11/3/2025 for Section 2 of the Homework
+     //essentially what we are witnessing is after the serverthread is created via start() method, exact line here:
+     //ServerThread serverThread = new ServerThread(incomingClient, this::onServerThreadInitialized);
+     //
     private void onServerThreadInitialized(ServerThread serverThread) {
         // Generate Server controlled clientId
         nextClientId = Math.max(++nextClientId, 1);
@@ -107,6 +115,7 @@ public enum Server {
      * @return true if it was created and false if it wasn't
      * @throws DuplicateRoomException
      */
+    //pa478 here again @ 6:43 for section 5
     protected void createRoom(String name) throws DuplicateRoomException {
         final String nameCheck = name.toLowerCase();
         if (rooms.containsKey(nameCheck)) {

@@ -132,6 +132,9 @@ public class ServerThread extends BaseServerThread {
     }
 
     // End Send*() Methods
+    //pa478 @7:27 forgot this in between, this is where the payload gets sent to.
+
+    //pa478 @7:43 Section 7, disconnect goes here to handleDisconnect
     @Override
     protected void processPayload(Payload incoming) {
 

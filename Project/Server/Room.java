@@ -8,6 +8,8 @@ import Project.Common.TextFX;
 import Project.Common.TextFX.Color;
 import Project.Exceptions.DuplicateRoomException;
 import Project.Exceptions.RoomNotFoundException;
+//pa478 @5:34 for Section 2. 
+//Here is the relevant code after the ServerThreads are made, and stored in a Hashmap.
 
 public class Room implements AutoCloseable {
     private final String name;// unique name of the Room
@@ -113,6 +115,7 @@ public class Room implements AutoCloseable {
      * @param sender  ServerThread (client) sending the message or null if it's a
      *                server-generated message
      */
+    //pa478 @7:24PM last step for section 6
     protected synchronized void relay(ServerThread sender, String message) {
         if (!isRunning) { // block action if Room isn't running
             return;
@@ -151,6 +154,7 @@ public class Room implements AutoCloseable {
      * 
      * @param client
      */
+    //pa478 @7:44PM comes here for the room to handle the disconnect process. 
     private synchronized void disconnect(ServerThread client) {
         if (!isRunning) { // block action if Room isn't running
             return;
@@ -260,7 +264,7 @@ public class Room implements AutoCloseable {
         String rev = sb.toString();
         relay(sender, rev);
     }
-
+    //pa478 @7:24 11/3/2025
     protected synchronized void handleMessage(ServerThread sender, String text) {
         relay(sender, text);
     }

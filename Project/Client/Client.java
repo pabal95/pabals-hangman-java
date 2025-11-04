@@ -67,6 +67,7 @@ public enum Client {
      * @param port
      * @return true if connection was successful
      */
+    //pa478 @ 11/3/2025 Section 4 for homework
     private boolean connect(String address, int port) {
         try {
             server = new Socket(address, port);
@@ -117,6 +118,7 @@ public enum Client {
      * @return true if the text was a command or triggered a command
      * @throws IOException
      */
+    //pa478 again at section 4 11/3/2025 @7:04PM
     private boolean processClientCommand(String text) throws IOException {
         boolean wasCommand = false;
         if (text.startsWith(Constants.COMMAND_TRIGGER)) {
@@ -135,6 +137,7 @@ public enum Client {
                 connect(parts[0].trim(), Integer.parseInt(parts[1].trim()));
                 sendClientName(myUser.getClientName());// sync follow-up data (handshake)
                 wasCommand = true;
+                //pa478 @ 11/3/2025 in section 4 homework, this is the portion of handling /name
             } else if (text.startsWith(Command.NAME.command)) {
                 text = text.replace(Command.NAME.command, "").trim();
                 if (text == null || text.length() == 0) {
@@ -152,6 +155,7 @@ public enum Client {
                             key == myUser.getClientId() ? " (you)" : ""), Color.CYAN));
                 });
                 wasCommand = true;
+            //pa478 @7:39PM Section 7 
             } else if (Command.QUIT.command.equalsIgnoreCase(text)) {
                 close();
                 wasCommand = true;
@@ -197,6 +201,9 @@ public enum Client {
      * @param roomAction (join, leave, create)
      * @throws IOException
      */
+
+     //pa478 @5:45 for Section 5 Homework
+     //Switch case for each command for the rooms. We send a Payload that describes what we want to do (Create, join, leave)
     private void sendRoomAction(String roomName, RoomAction roomAction) throws IOException {
         Payload payload = new Payload();
         payload.setMessage(roomName);
@@ -236,6 +243,7 @@ public enum Client {
      * 
      * @throws IOException
      */
+    //pa478 @7:40PM Send payload to do your dirty work and disconnect this person: server processing
     private void sendDisconnect() throws IOException {
         Payload payload = new Payload();
         payload.setPayloadType(PayloadType.DISCONNECT);
@@ -248,6 +256,7 @@ public enum Client {
      * @param message
      * @throws IOException
      */
+    //pa478 @7:22 Section 6 homework
     private void sendMessage(String message) throws IOException {
         Payload payload = new Payload();
         payload.setMessage(message);
@@ -353,6 +362,7 @@ public enum Client {
     }
 
     // Start process*() methods
+    //pa478 @ 7:10PM Section 4 homework
     private void processClientData(Payload payload) {
         if (myUser.getClientId() != Constants.DEFAULT_CLIENT_ID) {
             System.out.println(TextFX.colorize("Client ID already set, this shouldn't happen", Color.YELLOW));
@@ -435,6 +445,8 @@ public enum Client {
     /**
      * Listens for keyboard input from the user
      */
+    //pa478 @7:28PM 11/3/2025 for section 6, man i am tired of this monotonousness
+
     private void listenToInput() {
         try (Scanner si = new Scanner(System.in)) {
             System.out.println("Waiting for input"); // moved here to avoid console spam
@@ -454,6 +466,7 @@ public enum Client {
     /**
      * Closes the client connection and associated resources
      */
+    //pa478 @7:41PM, closee the server and close the socket
     private void close() {
         isRunning = false;
         closeServerConnection();
