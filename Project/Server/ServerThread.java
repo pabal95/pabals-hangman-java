@@ -247,6 +247,11 @@ public class ServerThread extends BaseServerThread {
                     sendMessage(Constants.DEFAULT_CLIENT_ID, "You must be in a GameRoom to do a turn");
                 }
                 break;
+            case GAME_LETTER:
+                try {
+                    ((GameRoom) currentRoom).handleGuessLetter(this, incoming.getMessage());
+                } catch (Exception e) {
+                }
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;

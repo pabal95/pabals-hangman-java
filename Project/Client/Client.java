@@ -217,7 +217,20 @@ public enum Client {
 
                 sendDoTurn(text);
                 wasCommand = true;
+            } else if (text.startsWith(Command.GAME_LETTER.command)) {
+                //pa478 @ 9:45PM @ 11/17/2025 adding /letter functionality
+                text = text.replace(Command.GAME_LETTER.command, "").trim();
+
+                if (text.length() == 1) { //hardcoding ONE letter
+                    sendGameAction(text,PayloadType.GAME_LETTER);
+                }
+                else {
+                    LoggerUtil.INSTANCE.warning("Please guess a single letter.");
+                }
             }
+
+            
+            
         }
         return wasCommand;
     }
@@ -273,6 +286,16 @@ public enum Client {
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Invalid room action", Color.RED));
                 break;
         }
+        sendToServer(payload);
+    }
+
+    //pa478 adding /letter functionality @ 9:54PM 11/17
+
+    private void sendGameAction(String data, PayloadType type) throws IOException {
+        //packaging the payload from the method parameters.
+        Payload payload = new Payload();
+        payload.setPayloadType(type);
+        payload.setMessage(data);
         sendToServer(payload);
     }
 

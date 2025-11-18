@@ -352,5 +352,34 @@ public class GameRoom extends BaseGameRoom {
         }
     }
 
+    //pa478 @ 10PM 11/17 REEEEAL MEAT AND POTATOES OF THE PROGRAM
+
+    public synchronized void handleGuessLetter(ServerThread sender, String letter) {
+        if (letter == null || letter.length() != 1) { //hard coding for any issues
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Invalid guess, please submit a letter.");
+        }
+        
+        letter = letter.toLowerCase(); //removuing case sensitivity
+
+        try {
+            //checking if the person is.. there.
+            checkPlayerInRoom(sender);
+            checkCurrentPhase(sender, Phase.IN_PROGRESS);
+            checkIsReady(sender);
+            if (sender.didTakeTurn()) {
+                // checking if someone is in their turn.
+                sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "You have to wait your turn.");
+                return;
+            }
+
+            //testing logic,
+            relay(null, sender.getDisplayName() + "sent the letter: " + letter);
+
+            onTurnEnd();
+        } catch (Exception e) {
+            LoggerUtil.INSTANCE.severe("something went wrong",e);
+        }
+    }
+
     // end receive data from ServerThread (GameRoom specific)
 }
