@@ -3,7 +3,11 @@ package Project.Server;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+
+import Project.Common.LoggerUtil;
 
 import Project.Common.TextFX.Color;
 import Project.Common.TextFX;
@@ -13,6 +17,15 @@ import Project.Exceptions.RoomNotFoundException;
 public enum Server {
     INSTANCE; // Singleton instance
 
+    {
+        // statically initialize the server-side LoggerUtil
+        LoggerUtil.LoggerConfig config = new LoggerUtil.LoggerConfig();
+        config.setFileSizeLimit(2048 * 1024); // 2MB
+        config.setFileCount(1);
+        config.setLogLocation("Project/Logs/server.log");
+        // Set the logger configuration
+        LoggerUtil.INSTANCE.setConfig(config);
+    }
     private int port = 3000;
     // connected clients
     // Use ConcurrentHashMap for thread-safe client management
@@ -22,7 +35,7 @@ public enum Server {
     private long nextClientId = 0;
 
     private void info(String message) {
-        System.out.println(TextFX.colorize(String.format("Server: %s", message), Color.YELLOW));
+        LoggerUtil.INSTANCE.info(TextFX.colorize(String.format("Server: %s", message), Color.YELLOW));
     }
 
     private Server() {
@@ -48,10 +61,7 @@ public enum Server {
             e.printStackTrace();
         }
     }
-    //pa478 @ 4:27 PM for Section #1 in homework. 11/3/2025
-    //as the server starts via command-line (and in main via server.start(port)), we get the messages printed but also
-    //error handling as the server starts and the first room is initialized for sockets to join in as the server is listening
-    //for clients that are looking to join. 
+
     private void start(int port) {
         this.port = port;
         // server listening
@@ -72,10 +82,9 @@ public enum Server {
                 // Note: We don't yet add the ServerThread reference to our connectedClients map
             }
         } catch (DuplicateRoomException e) {
-            System.err.println(TextFX.colorize("Lobby already exists (this shouldn't happen)", Color.RED));
+            LoggerUtil.INSTANCE.severe(TextFX.colorize("Lobby already exists (this shouldn't happen)", Color.RED));
         } catch (IOException e) {
-            System.err.println(TextFX.colorize("Error accepting connection", Color.RED));
-            e.printStackTrace();
+            LoggerUtil.INSTANCE.severe(TextFX.colorize("Error accepting connection", Color.RED), e);
         } finally {
             info("Closing server socket");
         }
@@ -87,11 +96,6 @@ public enum Server {
      * 
      * @param serverThread
      */
-
-     //pa478 @ 5:30PM 11/3/2025 for Section 2 of the Homework
-     //essentially what we are witnessing is after the serverthread is created via start() method, exact line here:
-     //ServerThread serverThread = new ServerThread(incomingClient, this::onServerThreadInitialized);
-     //
     private void onServerThreadInitialized(ServerThread serverThread) {
         // Generate Server controlled clientId
         nextClientId = Math.max(++nextClientId, 1);
@@ -115,7 +119,6 @@ public enum Server {
      * @return true if it was created and false if it wasn't
      * @throws DuplicateRoomException
      */
-    //pa478 here again @ 6:43 for section 5
     protected void createRoom(String name) throws DuplicateRoomException {
         final String nameCheck = name.toLowerCase();
         if (rooms.containsKey(nameCheck)) {
@@ -146,6 +149,22 @@ public enum Server {
         }
         Room next = rooms.get(nameCheck);
         next.addClient(client);
+    }
+
+    /**
+     * Lists all rooms that partially match the given String
+     * 
+     * @param roomQuery
+     * @return
+     */
+    protected List<String> listRooms(String roomQuery) {
+        final String nameCheck = roomQuery.toLowerCase();
+        return rooms.values().stream()
+                .filter(room -> room.getName().toLowerCase().contains(nameCheck))// find partially matched rooms
+                .map(room -> room.getName())// map room to String (name)
+                .limit(10) // limit to 10 results
+                .sorted() // sort the results alphabetically
+                .collect(Collectors.toList()); // return a mutable list
     }
 
     protected void removeRoom(Room room) {
@@ -195,7 +214,7 @@ public enum Server {
     }
 
     public static void main(String[] args) {
-        System.out.println("Server Starting");
+        LoggerUtil.INSTANCE.info("Server Starting");
         Server server = Server.INSTANCE;
         int port = 3000;
         try {
@@ -205,7 +224,7 @@ public enum Server {
             // will default to the defined value prior to the try/catch
         }
         server.start(port);
-        System.out.println("Server Stopped");
+        LoggerUtil.INSTANCE.warning("Server Stopped");
     }
 
 }

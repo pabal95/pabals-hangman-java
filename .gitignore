@@ -35,3 +35,7 @@ config.*
 .DS_Store
 .vscode
 .idea
+sources.txt
+
+## Specific Folders
+Logs
