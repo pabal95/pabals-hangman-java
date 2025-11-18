@@ -36,3 +36,6 @@ config.*
 .vscode
 .idea
 sources.txt
+
+## Specific Folders
+Logs
