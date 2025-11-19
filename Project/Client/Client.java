@@ -219,6 +219,7 @@ public enum Client {
                 wasCommand = true;
             } else if (text.startsWith(Command.GAME_LETTER.command)) {
                 //pa478 @ 9:45PM @ 11/17/2025 adding /letter functionality
+                //removes the /letter portion
                 text = text.replace(Command.GAME_LETTER.command, "").trim();
 
                 if (text.length() == 1) { //hardcoding ONE letter
@@ -227,7 +228,23 @@ public enum Client {
                 else {
                     LoggerUtil.INSTANCE.warning("Please guess a single letter.");
                 }
+
+                wasCommand = true;
+            } else if (text.startsWith(Command.GAME_GUESS.command)) {
+                //pa478 @ 9:01PM @ 11/18/2025 adding /guess functionality
+                String word = text.replace(Command.GAME_GUESS.command, "").trim();
+
+                if (word.length() > 1) { //hardcoding an entire word
+                    //same stuff
+                    sendGameAction(text,PayloadType.GAME_GUESS);
+                }
+                else {
+                    LoggerUtil.INSTANCE.warning("Please guess a WORD.");
+                }
+
+                wasCommand = true;
             }
+            
 
             
             

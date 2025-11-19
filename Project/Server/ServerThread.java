@@ -251,7 +251,15 @@ public class ServerThread extends BaseServerThread {
                 try {
                     ((GameRoom) currentRoom).handleGuessLetter(this, incoming.getMessage());
                 } catch (Exception e) {
+                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java");
                 }
+            case GAME_GUESS: 
+                try {
+                    ((GameRoom) currentRoom).handleGuessWord(this, incoming.getMessage());
+                } catch (Exception e) {
+                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java");
+                }
+                break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;

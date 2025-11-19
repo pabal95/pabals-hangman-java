@@ -17,7 +17,9 @@ public enum Command {
     READY("ready"),
     EXAMPLE_TURN("exampleturn"),
      //pa478 @ 9:48 PM 11/17/2025 adding letter functionality.
-    GAME_LETTER("letter");
+    GAME_LETTER("letter"),
+    //pa478 @ 11/18/2025 8:58PM adding guest functionality
+    GAME_GUESS("guess");
 
    
     

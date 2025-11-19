@@ -26,5 +26,8 @@ public enum PayloadType {
        RESET_TURN, // trigger to tell client to reset their local list turn status
 
        //pa478 @ 11/17/2025 adding GAME_LETTER for the guess and letter command in my code.
-       GAME_LETTER
+       GAME_LETTER,
+
+       //pa478 @ 11/18/2025 adding GAME_GUESS for the guess portion
+       GAME_GUESS;
 }

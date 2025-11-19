@@ -15,6 +15,13 @@ import Project.Exceptions.NotReadyException;
 import Project.Exceptions.PhaseMismatchException;
 import Project.Exceptions.PlayerNotFoundException;
 
+//new imports for wordlist.txt.
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Random;
+
 public class GameRoom extends BaseGameRoom {
 
     // used for general rounds (usually phase-based turns)
@@ -26,8 +33,37 @@ public class GameRoom extends BaseGameRoom {
     private long currentTurnClientId = Constants.DEFAULT_CLIENT_ID;
     private int round = 0;
 
+    //pa478 @11/18/2025 9:22PM adding functionality to guess and letter functions + loading wordlist.txt
+    private List<String> wordList = new ArrayList<>();
+    private String currentWord = "";
+    private StringBuilder currentBlanks = null;
+    private int strikes = 0;
+    private final int MAX_STRIKES = 6; // Head, body, 4 limbs
+    private Random random = new Random();
+
+
+    
     public GameRoom(String name) {
         super(name);
+        loadWordList();
+    }
+    //pa478 11/18/2025 @ 9:33PM adding wordlist loading.
+    private void loadWordList() {
+        File file = new File("Project/wordlist.txt");
+        //for auto closing
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+
+            while((line = br.readLine()) != null) {
+                if (!line.trim().isEmpty()) { //trimming just in case for spaces in the text file.
+                    wordList.add(line.trim());
+                }
+            }
+            LoggerUtil.INSTANCE.info("Loaded " + wordList.size() + "words from wordList");
+        } catch(IOException e) {
+            LoggerUtil.INSTANCE.severe("Error loading wordlist.txt");
+        }
+
     }
 
     /** {@inheritDoc} */
@@ -362,10 +398,11 @@ public class GameRoom extends BaseGameRoom {
         letter = letter.toLowerCase(); //removuing case sensitivity
 
         try {
-            //checking if the person is.. there.
+            //checking if the person is.. there via validation checks
             checkPlayerInRoom(sender);
             checkCurrentPhase(sender, Phase.IN_PROGRESS);
             checkIsReady(sender);
+            checkCurrentPlayer(sender.getClientId());
             if (sender.didTakeTurn()) {
                 // checking if someone is in their turn.
                 sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "You have to wait your turn.");
@@ -374,6 +411,49 @@ public class GameRoom extends BaseGameRoom {
 
             //testing logic,
             relay(null, sender.getDisplayName() + "sent the letter: " + letter);
+
+            onTurnEnd();
+        } catch (Exception e) {
+            LoggerUtil.INSTANCE.severe("something went wrong",e);
+        }
+    }
+    //pa478 @ 9:23 forgot to timestamp but here is my code for the /guess command. 
+    public synchronized void handleGuessWord(ServerThread sender, String word) {
+        if (word == null || word.isEmpty() || word.length() <= 1) { //hard coding for any issues
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Invalid guess, please submit a letter.");
+        }
+        
+        word = word.toLowerCase(); //removuing case sensitivity
+
+        try {
+            //checking if the person is.. there yadda yadda yadda
+            checkPlayerInRoom(sender);
+            checkCurrentPhase(sender, Phase.IN_PROGRESS);
+            checkCurrentPlayer(sender.getClientId());
+            checkIsReady(sender);
+            if (sender.didTakeTurn()) {
+                // checking if someone is in their turn.
+                sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "You have to wait your turn.");
+                return;
+            }
+
+            if (word.equals(currentWord)) { // havent added this portion but I am keeping track
+                //because currentword does not exist since i did not load in wordlist.txt
+                relay(null, sender.getDisplayName());
+
+                onRoundEnd();
+                return;
+
+            } else {
+                strikes++; // <-- 7 strikes for hangman havent added this portion yet
+
+                //strike checking
+                if(strikes >= MAX_STRIKES) {
+                    relay(null, "HANGMAN. The word was: " + currentWord);
+                }
+            }
+            //testing logic,
+            // relay(null, sender.getDisplayName() + "sent the letter: " + letter);
 
             onTurnEnd();
         } catch (Exception e) {
