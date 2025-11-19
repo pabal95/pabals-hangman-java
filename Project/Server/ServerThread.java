@@ -253,6 +253,7 @@ public class ServerThread extends BaseServerThread {
                 } catch (Exception e) {
                     sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java");
                 }
+                break;
             case GAME_GUESS: 
                 try {
                     ((GameRoom) currentRoom).handleGuessWord(this, incoming.getMessage());

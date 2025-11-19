@@ -236,7 +236,7 @@ public enum Client {
 
                 if (word.length() > 1) { //hardcoding an entire word
                     //same stuff
-                    sendGameAction(text,PayloadType.GAME_GUESS);
+                    sendGameAction(word,PayloadType.GAME_GUESS);
                 }
                 else {
                     LoggerUtil.INSTANCE.warning("Please guess a WORD.");
