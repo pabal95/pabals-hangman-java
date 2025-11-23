@@ -29,5 +29,8 @@ public enum PayloadType {
        GAME_LETTER,
 
        //pa478 @ 11/18/2025 adding GAME_GUESS for the guess portion
-       GAME_GUESS;
+       GAME_GUESS,
+
+       //pa478 @ 11/23/2025 holy time skip, adding GAME_SKIP for the skip command.
+       GAME_SKIP;
 }

@@ -243,6 +243,10 @@ public enum Client {
                 }
 
                 wasCommand = true;
+            } else if (text.startsWith(Command.GAME_SKIP.command)) {
+                //pa478 @ 11/23/2025 adding the client-side CLI logic
+                sendGameAction("",PayloadType.GAME_SKIP);
+                wasCommand = true;
             }
             
 

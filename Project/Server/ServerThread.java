@@ -247,20 +247,29 @@ public class ServerThread extends BaseServerThread {
                     sendMessage(Constants.DEFAULT_CLIENT_ID, "You must be in a GameRoom to do a turn");
                 }
                 break;
+
+                //never timestamped my code for these cases, but pa478 @1:31PM 11/23/2025,
+                //made all the cases for the commands for each command commit on my github for evidence. 
             case GAME_LETTER:
                 try {
                     ((GameRoom) currentRoom).handleGuessLetter(this, incoming.getMessage());
                 } catch (Exception e) {
-                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java");
+                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java" + e.getMessage());
                 }
                 break;
             case GAME_GUESS: 
                 try {
                     ((GameRoom) currentRoom).handleGuessWord(this, incoming.getMessage());
                 } catch (Exception e) {
-                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java");
+                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java" + e.getMessage());
                 }
                 break;
+            case GAME_SKIP:
+                try {
+                    ((GameRoom) currentRoom).handleSkip(this);
+                } catch (Exception e) {
+                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Error with skipping, check serverthread.java" + e.getMessage());
+                }
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;

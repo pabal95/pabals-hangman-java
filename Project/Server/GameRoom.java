@@ -66,6 +66,25 @@ public class GameRoom extends BaseGameRoom {
 
     }
 
+    public synchronized void handleSkip(ServerThread sender) {
+        try {
+            //same validity checks as other methods. but 
+            checkPlayerInRoom(sender);
+            checkCurrentPhase(sender, Phase.IN_PROGRESS);
+            checkCurrentPlayer(sender.getClientId());
+            checkIsReady(sender);
+
+            relay(null, sender.getDisplayName() + " skipped their turn.");
+
+            onTurnEnd();
+        } catch (NotPlayersTurnException e) {
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "It's not your turn to skip.");
+        } catch (Exception e) {
+            LoggerUtil.INSTANCE.severe("Handle skip issue,",e);
+        }
+        
+    }
+
     /** {@inheritDoc} */
     @Override
     protected void onClientAdded(ServerThread sp) {
