@@ -163,8 +163,12 @@ public class GameRoom extends BaseGameRoom {
         //pa478 6:53PM 11/25 starting the blanks. 
         strikes = 0; //reset
 
+        //gotta know what the word is via server terminal to test.
+        LoggerUtil.INSTANCE.info("The word is actually: " + currentWord);
+        
+
         //initializing and grabbing the word. 
-        if(wordList.size() > 0) {
+        if(!wordList.isEmpty()) {
             currentWord = wordList.get(random.nextInt(wordList.size())).toLowerCase();
 
             //creating the new string to fill out. _ _ _ _ _ as an example WITH the spaces, asked gemini for help on this one.
@@ -256,8 +260,18 @@ public class GameRoom extends BaseGameRoom {
         currentTurnClientId = Constants.DEFAULT_CLIENT_ID;
         resetReadyStatus();
         resetTurnStatus();
+
+        //pa478 @ 7:39 adding resets again, can never be too sure.
+        for (ServerThread client : clientsInRoom.values()) {
+            if (client.getUser() != null) {
+                client.getUser().setPoints(0);
+            }
+        }
+
         changePhase(Phase.READY);
         LoggerUtil.INSTANCE.info("onSessionEnd() end");
+
+        
     }
     // end lifecycle methods
 
@@ -456,29 +470,51 @@ public class GameRoom extends BaseGameRoom {
             }
             //pa478 @ 6:31PM 11/25/2025 adding my actual game logic now pt. 1
             boolean letterFound = false;
-            //int points
+            int pointsEarned = 0; 
 
             //REAL GAME GUESS LETTER LOGIC.
             if (currentWord.contains(letter)) {
                 letterFound = true;
+                char letterChar = letter.charAt(0);
                 for (int i=0; i < currentWord.length(); i++) {
+                    if (currentWord.charAt(i) == letterChar) { //yes i am using letter.charAt(0)
+                        //cool good job on the guess
+                        if (currentBlanks.charAt(i*2) == '_') {
+                            currentBlanks.setCharAt(i*2, letterChar);
+                            pointsEarned += 10; //10 pts per letter found in the word. 
+                        }
+                    }  
+                }
+                //testing logic,
+                relay(null, sender.getDisplayName() + "sent the letter: " + letter);
 
-                    //earned points here
+                //updating the players results
+                sender.getUser().setPoints(sender.getUser().getPoints() + pointsEarned);
+
+                relay(null, String.format("%s guessed '%s' correctly and earned %d points.",
+                    sender.getDisplayName(), letter, pointsEarned));
+
+                relay(null,"Word: " + currentBlanks.toString());
+
+                if (!currentBlanks.toString().contains("_")) {
+                    relay(null, "The word was: " + currentWord + ". You win!");
+                    onRoundEnd();
+                    return;
+                }
+            } else {
+                //mistaken word.
+                strikes++;
+                relay(null, sender.getDisplayName() + "guessed '" + letter + "' and was incorrect. Strikes: " + strikes + "/" + MAX_STRIKES);
+                
+                if (strikes >= MAX_STRIKES) {
+                    relay(null, "You have lost the game. The word was: " + currentWord);
+                    onRoundEnd();
+                    return;
                 }
             }
-
-            //updating the players results
-            //----
-
-            relay(null, String.format("%s guessed '%s' correctly and earned points.",
-                sender.getDisplayName(), letter));
-           
-
-
-            //testing logic,
-            relay(null, sender.getDisplayName() + "sent the letter: " + letter);
-
+            
             onTurnEnd();
+
         } catch (Exception e) {
             LoggerUtil.INSTANCE.severe("something went wrong",e);
         }
@@ -503,9 +539,20 @@ public class GameRoom extends BaseGameRoom {
                 return;
             }
 
-            if (word.equals(currentWord)) { // havent added this portion but I am keeping track
+            if (word.equalsIgnoreCase(currentWord)) { // havent added this portion but I am keeping track
                 //because currentword does not exist since i did not load in wordlist.txt
-                relay(null, sender.getDisplayName());
+                int bonusPoints = 100;
+                //adding bonus points according to the underscores. 
+                for (int i = 0; i < currentBlanks.length(); i++) {
+                    if(currentBlanks.charAt(i) == '_') {
+                        bonusPoints += 10;
+                    }
+                }
+
+                sender.getUser().setPoints(sender.getUser().getPoints() + bonusPoints);
+
+                relay(null, String.format("%s guessed the word '%s' correctly and earned %d points!", 
+                        sender.getDisplayName(), currentWord, bonusPoints));
 
                 onRoundEnd();
                 return;
@@ -524,6 +571,7 @@ public class GameRoom extends BaseGameRoom {
             onTurnEnd();
         } catch (Exception e) {
             LoggerUtil.INSTANCE.severe("something went wrong",e);
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Error processing guess.");
         }
     }
 
