@@ -159,6 +159,33 @@ public class GameRoom extends BaseGameRoom {
         resetRoundTimer();
         resetTurnStatus();
         round++;
+
+        //pa478 6:53PM 11/25 starting the blanks. 
+        strikes = 0; //reset
+
+        //initializing and grabbing the word. 
+        if(wordList.size() > 0) {
+            currentWord = wordList.get(random.nextInt(wordList.size())).toLowerCase();
+
+            //creating the new string to fill out. _ _ _ _ _ as an example WITH the spaces, asked gemini for help on this one.
+            currentBlanks = new StringBuilder();
+            for (int i=0; i < currentWord.length(); i++) {
+                currentBlanks.append("_"); //adding underscores for each letter 
+
+                //now why the hell would I add this? it's because I want to print it out to the client as..
+                //_ _ _ _ _, so the rest of my code will fill in blanks via i * 2 OR something like that.
+                if (i < currentWord.length() -1) {
+                    currentBlanks.append(" "); 
+                }
+            }
+
+            relay(null, "New round, the word is: " + currentBlanks.toString());
+        
+        } else {
+            relay(null, "No words loaded. Server should check that :)");
+        }
+       
+
         relay(null, String.format("Round %d has started", round));
         // startRoundTimer(); Round timers aren't needed for turns
         // if you do decide to use it, ensure it's reasonable and based on the number of
@@ -427,6 +454,26 @@ public class GameRoom extends BaseGameRoom {
                 sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "You have to wait your turn.");
                 return;
             }
+            //pa478 @ 6:31PM 11/25/2025 adding my actual game logic now pt. 1
+            boolean letterFound = false;
+            //int points
+
+            //REAL GAME GUESS LETTER LOGIC.
+            if (currentWord.contains(letter)) {
+                letterFound = true;
+                for (int i=0; i < currentWord.length(); i++) {
+
+                    //earned points here
+                }
+            }
+
+            //updating the players results
+            //----
+
+            relay(null, String.format("%s guessed '%s' correctly and earned points.",
+                sender.getDisplayName(), letter));
+           
+
 
             //testing logic,
             relay(null, sender.getDisplayName() + "sent the letter: " + letter);

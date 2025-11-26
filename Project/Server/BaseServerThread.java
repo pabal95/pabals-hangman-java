@@ -25,6 +25,12 @@ public abstract class BaseServerThread extends Thread {
      * 
      * @return
      */
+    
+    //pa478 @6:38PM 11/25 adding a method for points and game logic.
+    public User getUser() {
+        return this.user;
+    }
+
     protected Room getCurrentRoom() {
         return this.currentRoom;
     }
