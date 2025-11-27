@@ -19,6 +19,7 @@ import Project.Common.LoggerUtil;
 import Project.Common.Payload;
 import Project.Common.PayloadType;
 import Project.Common.Phase;
+import Project.Common.PointsPayload;
 import Project.Common.ReadyPayload;
 import Project.Common.RoomAction;
 import Project.Common.RoomResultPayload;
@@ -473,6 +474,23 @@ public enum Client {
             case PayloadType.RESET_TURN:
                 // note no data necessary as this is just a trigger
                 processResetTurn();
+                break;
+            case POINTS: 
+            //pa478 @ 10:26 revamping the points system to work with payload as intended, pt 3.
+                if (payload instanceof PointsPayload) {
+                    PointsPayload pp = (PointsPayload) payload;
+
+                    if (knownClients.containsKey(pp.getTargetClientId())) {
+                        User u = knownClients.get(pp.getTargetClientId());
+                        u.setPoints(pp.getPoints());
+
+                        LoggerUtil.INSTANCE.info(TextFX.colorize(
+                            String.format("User %s now has %d points", u.getClientName(), pp.getPoints()), 
+                            Color.YELLOW));
+                    }
+                        
+                    }
+                }
                 break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unhandled payload type", Color.YELLOW));

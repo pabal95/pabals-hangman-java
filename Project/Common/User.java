@@ -6,13 +6,13 @@ public class User {
     private boolean isReady = false;
     private boolean tookTurn = false;
 
-    //pa478 @7:11PM 11/25 ADDAING POINTS
-    private int points = 0; //KABOOM!!!! +400pts (i hope you get the reference)
-
+    
     /**
      * @return the clientId
      */
 
+    //pa478 @7:11PM 11/25 ADDAING POINTS
+    private int points = 0; //KABOOM!!!! +400pts (i hope you get the reference)
 
     //getter and setter, real CS114 stuff right here.
     public int getPoints() {

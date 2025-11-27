@@ -221,18 +221,19 @@ public class GameRoom extends BaseGameRoom {
     protected void onTurnEnd() {
         LoggerUtil.INSTANCE.info("onTurnEnd() start");
         resetTurnTimer(); // reset timer if turn ended without the time expiring
-        try {
-            // optionally can use checkAllTookTurn();
-            if (isLastPlayer()) {
-                // if the current player is the last player in the turn order, end the round
-                onRoundEnd();
-            } else {
-                onTurnStart();
-            }
-        } catch (MissingCurrentPlayerException | PlayerNotFoundException e) {
+        // try {
+        //     // optionally can use checkAllTookTurn();
+        //     if (isLastPlayer()) {
+        //         // if the current player is the last player in the turn order, end the round
+        //         onRoundEnd();
+        //     } else {
+        //         onTurnStart();
+        //     }
+        // } catch (MissingCurrentPlayerException | PlayerNotFoundException e) {
 
-            e.printStackTrace();
-        }
+        //     e.printStackTrace();
+        // }
+        onTurnStart();
         LoggerUtil.INSTANCE.info("onTurnEnd() end");
     }
 
@@ -491,6 +492,16 @@ public class GameRoom extends BaseGameRoom {
                 //updating the players results
                 sender.getUser().setPoints(sender.getUser().getPoints() + pointsEarned);
 
+                //pa478 @ 10:28 fixing up the gameroom.java
+                //syncing to all clients.
+                final int finalPoints = sender.getUser().getPoints();
+                long clientID = sender.getClientId();
+
+                for (ServerThread client : clientsInRoom.values()) {
+                    client.sendPoints(sender.getClientId(), finalPoints);
+                }
+
+
                 relay(null, String.format("%s guessed '%s' correctly and earned %d points.",
                     sender.getDisplayName(), letter, pointsEarned));
 
@@ -551,6 +562,12 @@ public class GameRoom extends BaseGameRoom {
 
                 sender.getUser().setPoints(sender.getUser().getPoints() + bonusPoints);
 
+                //pa478 syncing stuffs. 10:48PM 11/26
+                final int finalPoints = sender.getUser().getPoints();
+                for (ServerThread client : clientsInRoom.values()) {
+                    client.sendPoints(sender.getClientId(), finalPoints);
+                }
+
                 relay(null, String.format("%s guessed the word '%s' correctly and earned %d points!", 
                         sender.getDisplayName(), currentWord, bonusPoints));
 
@@ -563,6 +580,8 @@ public class GameRoom extends BaseGameRoom {
                 //strike checking
                 if(strikes >= MAX_STRIKES) {
                     relay(null, "HANGMAN. The word was: " + currentWord);
+                    onRoundEnd();
+                    return;
                 }
             }
             //testing logic,
@@ -573,6 +592,34 @@ public class GameRoom extends BaseGameRoom {
             LoggerUtil.INSTANCE.severe("something went wrong",e);
             sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Error processing guess.");
         }
+    }
+
+    private void showScoreBoard() {
+        List<ServerThread> players = new ArrayList<>(clientsInRoom.values());
+        
+
+        for(int i = 0; i < players.size(); i++) {
+            for (int j = 0; j < players.size() - 1; i++) {
+                ServerThread p1 = players.get(j);
+                ServerThread p2 = players.get(j+1);
+
+                if (p2.getUser().getPoints() > p1.getUser().getPoints()) {
+                    players.set(j,p2);
+                    players.set(j+1,p1);
+                }
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Scoreboard:\n");
+        for (ServerThread player : players) {
+            sb.append(player.getDisplayName());
+            sb.append(": ");
+            sb.append(player.getUser().getPoints());
+            sb.append(" pts\n");
+        }
+        
+        relay(null,sb.toString());
     }
 
     // end receive data from ServerThread (GameRoom specific)

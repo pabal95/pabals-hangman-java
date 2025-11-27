@@ -20,7 +20,7 @@ public enum Command {
     GAME_LETTER("letter"),
     //pa478 @ 11/18/2025 8:58PM adding guest functionality
     GAME_GUESS("guess"),
-
+    //pa478 @ 10:02 11/26 forgot to timestamp this as well but I added this for the skip functionality. 
     GAME_SKIP("skip");
 
    

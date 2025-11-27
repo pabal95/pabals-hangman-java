@@ -32,5 +32,8 @@ public enum PayloadType {
        GAME_GUESS,
 
        //pa478 @ 11/23/2025 holy time skip, adding GAME_SKIP for the skip command.
-       GAME_SKIP;
+       GAME_SKIP,
+
+       //pa478 @10:08 doing points again
+       POINTS;
 }

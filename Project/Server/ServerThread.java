@@ -15,6 +15,7 @@ import Project.Common.ReadyPayload;
 import Project.Common.RoomAction;
 import Project.Common.RoomResultPayload;
 import Project.Common.TextFX;
+import Project.Common.PointsPayload;
 
 /**
  * A server-side representation of a single client
@@ -199,6 +200,16 @@ public class ServerThread extends BaseServerThread {
         return sendToClient(payload);
     }
 
+    //pa478 @ 10:19PM making the message transmission to the Payload.
+    public boolean sendPoints(long clientId, int points) {
+        PointsPayload pp = new PointsPayload();
+        pp.setPayloadType(PayloadType.POINTS);
+        pp.setTargetClientId(clientId);
+        pp.setPoints(points);
+        return sendToClient(pp);
+
+    }
+
     // End Send*() Methods
     @Override
     protected void processPayload(Payload incoming) {
@@ -270,6 +281,7 @@ public class ServerThread extends BaseServerThread {
                 } catch (Exception e) {
                     sendMessage(Constants.DEFAULT_CLIENT_ID, "Error with skipping, check serverthread.java" + e.getMessage());
                 }
+                break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;
