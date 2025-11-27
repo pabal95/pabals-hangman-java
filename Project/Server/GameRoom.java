@@ -619,7 +619,7 @@ public class GameRoom extends BaseGameRoom {
         
 
         for(int i = 0; i < players.size(); i++) {
-            for (int j = 0; j < players.size() - 1; i++) {
+            for (int j = 0; j < players.size() - 1; j++) {
                 ServerThread p1 = players.get(j);
                 ServerThread p2 = players.get(j+1);
 
