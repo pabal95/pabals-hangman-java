@@ -66,7 +66,7 @@ public class GameRoom extends BaseGameRoom {
         }
 
     }
-
+    //pa478 forgot to timestamp this
     public synchronized void handleSkip(ServerThread sender) {
         try {
             //same validity checks as other methods. but 
@@ -264,6 +264,7 @@ public class GameRoom extends BaseGameRoom {
         currentTurnClientId = Constants.DEFAULT_CLIENT_ID;
         resetReadyStatus();
         resetTurnStatus();
+        resetReadyTimer();
 
         //pa478 @ 7:39 adding resets again, can never be too sure.
         for (ServerThread client : clientsInRoom.values()) {
