@@ -17,7 +17,7 @@ public abstract class BaseServerThread extends Thread {
     protected boolean isRunning = false; // control variable to stop this thread
     protected ObjectOutputStream out; // exposed here for send()
     protected Socket client; // communication directly to "my" client
-    private User user = new User();
+    protected User user = new User();
     protected Room currentRoom;
 
     /**
@@ -25,6 +25,12 @@ public abstract class BaseServerThread extends Thread {
      * 
      * @return
      */
+    
+    //pa478 @6:38PM 11/25 adding a method for points and game logic.
+    public User getUser() {
+        return this.user;
+    }
+
     protected Room getCurrentRoom() {
         return this.currentRoom;
     }
@@ -182,6 +188,10 @@ public abstract class BaseServerThread extends Thread {
                         break;
                     }
                     info("IO exception while reading from client");
+                    e.printStackTrace();
+                    break;
+                } catch (Exception e) {
+                    info("Unexpected exception while reading from client");
                     e.printStackTrace();
                     break;
                 }
