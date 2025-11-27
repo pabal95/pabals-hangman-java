@@ -15,6 +15,7 @@ import Project.Exceptions.NotReadyException;
 import Project.Exceptions.PhaseMismatchException;
 import Project.Exceptions.PlayerNotFoundException;
 
+
 //new imports for wordlist.txt.
 import java.io.BufferedReader;
 import java.io.File;
@@ -244,6 +245,8 @@ public class GameRoom extends BaseGameRoom {
     protected void onRoundEnd() {
         LoggerUtil.INSTANCE.info("onRoundEnd() start");
         resetRoundTimer(); // reset timer if round ended without the time expiring
+
+        showScoreBoard(); //pa478 @1:49PM 11/27 adding this to see scoreboard.
 
         LoggerUtil.INSTANCE.info("onRoundEnd() end");
         if (round >= 3) {
@@ -525,9 +528,16 @@ public class GameRoom extends BaseGameRoom {
             }
             
             onTurnEnd();
-
+            //pa478 @ 2:19 PM adding exceptions for both methods.
+        } catch (NotPlayersTurnException e) {
+            LoggerUtil.INSTANCE.severe("ERR: Not players turn",e);
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "It's not your turn.");
+        } catch (NotReadyException e) {
+            LoggerUtil.INSTANCE.severe("ERR: Player is not ready",e);
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "You're not ready.");
         } catch (Exception e) {
-            LoggerUtil.INSTANCE.severe("something went wrong",e);
+            LoggerUtil.INSTANCE.severe("ERR: default handlesGuessWord exception",e);
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Error processing guess.");
         }
     }
     //pa478 @ 9:23 forgot to timestamp but here is my code for the /guess command. 
@@ -575,23 +585,33 @@ public class GameRoom extends BaseGameRoom {
                 return;
 
             } else {
-                strikes++; // <-- 7 strikes for hangman havent added this portion yet
-
-                //strike checking
-                if(strikes >= MAX_STRIKES) {
-                    relay(null, "HANGMAN. The word was: " + currentWord);
+                //mistaken word.
+                strikes++;
+                relay(null, sender.getDisplayName() + "guessed '" + word + "' and was incorrect. Strikes: " + strikes + "/" + MAX_STRIKES);
+                
+                if (strikes >= MAX_STRIKES) {
+                    relay(null, "You have lost the game. The word was: " + currentWord);
                     onRoundEnd();
                     return;
                 }
             }
+            
             //testing logic,
             // relay(null, sender.getDisplayName() + "sent the letter: " + letter);
 
             onTurnEnd();
+            //pa478 @ 2:19 PM adding exceptions for both methods.
+        } catch (NotPlayersTurnException e) {
+            LoggerUtil.INSTANCE.severe("ERR: Not players turn",e);
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "It's not your turn.");
+        } catch (NotReadyException e) {
+            LoggerUtil.INSTANCE.severe("ERR: Player is not ready",e);
+            sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "You're not ready.");
         } catch (Exception e) {
-            LoggerUtil.INSTANCE.severe("something went wrong",e);
+            LoggerUtil.INSTANCE.severe("ERR: default handlesGuessWord exception",e);
             sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Error processing guess.");
         }
+        
     }
     //pa478 @11:35 getting tired of timestamping. 11/26
     private void showScoreBoard() {
