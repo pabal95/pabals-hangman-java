@@ -490,7 +490,7 @@ public enum Client {
                     }
                         
                     }
-                }
+                
                 break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unhandled payload type", Color.YELLOW));
