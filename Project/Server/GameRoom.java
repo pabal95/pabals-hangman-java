@@ -593,7 +593,7 @@ public class GameRoom extends BaseGameRoom {
             sender.sendMessage(Constants.DEFAULT_CLIENT_ID, "Error processing guess.");
         }
     }
-
+    //pa478 @11:35 getting tired of timestamping. 11/26
     private void showScoreBoard() {
         List<ServerThread> players = new ArrayList<>(clientsInRoom.values());
         
