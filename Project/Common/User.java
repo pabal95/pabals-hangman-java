@@ -5,25 +5,25 @@ public class User {
     private String clientName;
     private boolean isReady = false;
     private boolean tookTurn = false;
+    private int points = 0;
 
-    
     /**
-     * @return the clientId
+     * @return the points
      */
-
-    //pa478 @7:11PM 11/25 ADDAING POINTS
-    private int points = 0; //KABOOM!!!! +400pts (i hope you get the reference)
-
-    //getter and setter, real CS114 stuff right here.
     public int getPoints() {
         return points;
     }
 
+    /**
+     * @param points the points to set
+     */
     public void setPoints(int points) {
         this.points = points;
     }
 
-
+    /**
+     * @return the clientId
+     */
     public long getClientId() {
         return clientId;
     }
@@ -82,6 +82,4 @@ public class User {
     public void setTookTurn(boolean tookTurn) {
         this.tookTurn = tookTurn;
     }
-
-    
 }

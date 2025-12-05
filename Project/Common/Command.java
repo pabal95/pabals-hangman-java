@@ -16,15 +16,9 @@ public enum Command {
     LIST_ROOMS("listrooms"),
     READY("ready"),
     EXAMPLE_TURN("exampleturn"),
-     //pa478 @ 9:48 PM 11/17/2025 adding letter functionality.
-    GAME_LETTER("letter"),
-    //pa478 @ 11/18/2025 8:58PM adding guest functionality
     GAME_GUESS("guess"),
-    //pa478 @ 10:02 11/26 forgot to timestamp this as well but I added this for the skip functionality. 
+    GAME_LETTER("letter"),
     GAME_SKIP("skip");
-
-   
-    
 
     private static final HashMap<String, Command> BY_COMMAND = new HashMap<>();
     static {
