@@ -282,6 +282,36 @@ public enum Client {
 
                 sendDoTurn(text);
                 wasCommand = true;
+            } else if (text.startsWith(Command.GAME_LETTER.command)) {
+                //pa478 @ 9:45PM @ 11/17/2025 adding /letter functionality
+                //removes the /letter portion
+                text = text.replace(Command.GAME_LETTER.command, "").trim();
+
+                if (text.length() == 1) { //hardcoding ONE letter
+                    sendGameAction(text,PayloadType.GAME_LETTER);
+                }
+                else {
+                    LoggerUtil.INSTANCE.warning("Please guess a single letter.");
+                }
+
+                wasCommand = true;
+            } else if (text.startsWith(Command.GAME_GUESS.command)) {
+                //pa478 @ 9:01PM @ 11/18/2025 adding /guess functionality
+                String word = text.replace(Command.GAME_GUESS.command, "").trim();
+
+                if (word.length() > 1) { //hardcoding an entire word
+                    //same stuff
+                    sendGameAction(word,PayloadType.GAME_GUESS);
+                }
+                else {
+                    LoggerUtil.INSTANCE.warning("Please guess a WORD.");
+                }
+
+                wasCommand = true;
+            } else if (text.startsWith(Command.GAME_SKIP.command)) {
+                //pa478 @ 11/23/2025 adding the client-side CLI logic
+                sendGameAction("",PayloadType.GAME_SKIP);
+                wasCommand = true;
             }
         }
         return wasCommand;
@@ -353,6 +383,14 @@ public enum Client {
         payload.setPayloadType(PayloadType.REVERSE);
         sendToServer(payload);
 
+    }
+
+    private void sendGameAction(String data, PayloadType type) throws IOException {
+        //packaging the payload from the method parameters.
+        Payload payload = new Payload();
+        payload.setPayloadType(type);
+        payload.setMessage(data);
+        sendToServer(payload);
     }
 
     /**
