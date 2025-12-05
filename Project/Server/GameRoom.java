@@ -14,6 +14,7 @@ import Project.Common.Constants;
 import Project.Common.LoggerUtil;
 import Project.Common.Phase;
 import Project.Common.TimedEvent;
+import Project.Common.TimerType;
 import Project.Exceptions.MissingCurrentPlayerException;
 import Project.Exceptions.NotPlayersTurnException;
 import Project.Exceptions.NotReadyException;
@@ -314,7 +315,6 @@ public class GameRoom extends BaseGameRoom {
     }
 
     // Handle incoming Turn action (generic)
-    @Override
     protected void handleTurnAction(ServerThread currentUser, String exampleText) {
        // We mostly use specific methods (Guess/Letter) but this is required by BaseGameRoom
        // You could use this for "Skip" or just ignore it
@@ -323,5 +323,43 @@ public class GameRoom extends BaseGameRoom {
     // Required by BaseGameRoom
     private void syncTurnStatus(ServerThread sp) {
         // Logic to sync turn status if needed
+    }
+
+    // --- MISSING HELPER METHODS ---
+
+    private void startRoundTimer() {
+        roundTimer = new TimedEvent(30, () -> onRoundEnd());
+        roundTimer.setTickCallback((time) -> {
+            sendCurrentTime(TimerType.ROUND, time);
+        });
+    }
+
+    private void resetRoundTimer() {
+        if (roundTimer != null) {
+            roundTimer.cancel();
+            roundTimer = null;
+            sendCurrentTime(TimerType.ROUND, -1);
+        }
+    }
+
+    private void startTurnTimer() {
+        turnTimer = new TimedEvent(30, () -> onTurnEnd());
+        turnTimer.setTickCallback((time) -> {
+            sendCurrentTime(TimerType.TURN, time);
+        });
+    }
+
+    private void resetTurnTimer() {
+        if (turnTimer != null) {
+            turnTimer.cancel();
+            turnTimer = null;
+            sendCurrentTime(TimerType.TURN, -1);
+        }
+    }
+
+    private void checkCurrentPlayer(long clientId) throws NotPlayersTurnException {
+        if (currentTurnClientId != clientId) {
+            throw new NotPlayersTurnException("You are not the current player");
+        }
     }
 }
