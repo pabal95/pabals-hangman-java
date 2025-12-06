@@ -4,11 +4,17 @@ import java.io.IOException;
 
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JLabel;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+import javax.swing.SwingConstants;
+
 
 import Project.Client.Client;
+import Project.Client.Interfaces.IMessageEvents;
 import Project.Common.Phase;
 
-public class PlayView extends JPanel {
+public class PlayView extends JPanel implements IMessageEvents {
     private final JPanel buttonPanel = new JPanel();
 
     public PlayView(String name){
