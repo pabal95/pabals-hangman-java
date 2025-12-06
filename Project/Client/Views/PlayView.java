@@ -17,14 +17,17 @@ import javax.swing.SwingConstants;
 
 import Project.Client.Client;
 import Project.Client.Interfaces.IMessageEvents;
+import Project.Client.Interfaces.ITurnEvent;
 import Project.Common.PayloadType;
 import Project.Common.Phase;
 
-public class PlayView extends JPanel implements IMessageEvents {
+public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
     private final HangmanPanel hangmanPanel;
     private final JLabel wordBlanks;
     private final Map<String, JButton> letterButtons = new HashMap<>();
     private final JTextField guessField;
+    private boolean isMyTurn = false;
+    private boolean isHardMode = false;
 
     public PlayView(String name){
         this.setName(name);
@@ -71,21 +74,26 @@ public class PlayView extends JPanel implements IMessageEvents {
         Client.INSTANCE.registerCallback(this);
     }
     private void clickLetter(String l, JButton b) {
+        if (!isMyTurn) return; // STOP if not your turn
+
         try {
-            b.setEnabled(false); // Immediate visual feedback
+            if (!isHardMode) {
+                b.setEnabled(false);
+            }
             Client.INSTANCE.sendGameAction(l, PayloadType.GAME_LETTER);
         } catch (IOException e) { e.printStackTrace(); }
     }
-
+    //pa478 @6:53 PM i forgot to timestamp, i will not timestamp for the rest.
     private void clickGuess() {
+        if (!isMyTurn) return; // STOP if not your turn
+
         try {
             String t = guessField.getText().trim();
-            if( !t.isEmpty()) {
+            if(!t.isEmpty()) {
                 Client.INSTANCE.sendGameAction(t, PayloadType.GAME_GUESS);
                 guessField.setText("");
             }
-        } catch (Exception e) {
-        }
+        } catch (IOException e) { e.printStackTrace(); }
     }
     public void changePhase(Phase phase){
         if (phase == Phase.READY) {
@@ -116,5 +124,12 @@ public class PlayView extends JPanel implements IMessageEvents {
             wordBlanks.setText(msg.substring(msg.indexOf("Word:") + 5).trim());
         }
         if (msg.contains("New round")) reset();
+    }
+
+    @Override
+    public void onTookTurn(long clientId, boolean tookTurn) {
+        if (Client.INSTANCE.isMyClientId(clientId)) {
+            isMyTurn = tookTurn;
+        }
     }
 }

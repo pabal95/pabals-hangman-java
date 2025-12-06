@@ -49,7 +49,7 @@ public class ClientUI extends JFrame implements ICardControls, IConnectionEvents
         LoggerUtil.LoggerConfig config = new LoggerUtil.LoggerConfig();
         config.setFileSizeLimit(2048 * 1024); // 2MB
         config.setFileCount(1);
-        config.setLogLocation("client-ui.log");
+        config.setLogLocation("Logs/client-ui.log");
         // Set the logger configuration
         LoggerUtil.INSTANCE.setConfig(config);
     }

@@ -86,6 +86,7 @@ public class GameRoom extends BaseGameRoom {
 
     @Override
     protected void onSessionStart() {
+        resetReadyTimer();
         changePhase(Phase.IN_PROGRESS);
         currentTurnClientId = Constants.DEFAULT_CLIENT_ID;
         setTurnOrder();
@@ -317,16 +318,16 @@ public class GameRoom extends BaseGameRoom {
     private void syncTurnStatus(ServerThread sp) {
         clientsInRoom.values().forEach(p -> sp.sendTurnStatus(p.getClientId(), p.didTakeTurn(), true));
     }
-
+    //pa478 changing the ready timers and stuff.
     private void startRoundTimer() { 
-        roundTimer = new TimedEvent(30, () -> onRoundEnd()); 
+        roundTimer = new TimedEvent(10, () -> onRoundEnd()); 
         roundTimer.setTickCallback(t -> sendCurrentTime(TimerType.ROUND, t));
     }
     private void resetRoundTimer() { 
         if(roundTimer!=null) { roundTimer.cancel(); roundTimer=null; sendCurrentTime(TimerType.ROUND, -1); } 
     }
     private void startTurnTimer() { 
-        turnTimer = new TimedEvent(30, () -> onTurnEnd()); 
+        turnTimer = new TimedEvent(20, () -> onTurnEnd()); 
         turnTimer.setTickCallback(t -> sendCurrentTime(TimerType.TURN, t));
     }
     private void resetTurnTimer() { 
