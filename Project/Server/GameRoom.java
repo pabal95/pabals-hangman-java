@@ -15,23 +15,16 @@ import Project.Common.LoggerUtil;
 import Project.Common.Phase;
 import Project.Common.TimedEvent;
 import Project.Common.TimerType;
-import Project.Exceptions.MissingCurrentPlayerException;
 import Project.Exceptions.NotPlayersTurnException;
-import Project.Exceptions.NotReadyException;
-import Project.Exceptions.PhaseMismatchException;
-import Project.Exceptions.PlayerNotFoundException;
 
-        // ASKED GEMINI FOR HELP ON MERGING THE GAMEROOM CODE FROM M3-001-UI-BASELINE TO MY LOCAL GAMEROOM.java
 public class GameRoom extends BaseGameRoom {
 
-    // Timers
     private TimedEvent roundTimer = null;
     private TimedEvent turnTimer = null;
     private List<ServerThread> turnOrder = new ArrayList<>();
     private long currentTurnClientId = Constants.DEFAULT_CLIENT_ID;
     private int round = 0;
 
-    // Hangman Specifics
     private List<String> wordList = new ArrayList<>();
     private String currentWord = "";
     private StringBuilder currentBlanks = null;
@@ -53,7 +46,7 @@ public class GameRoom extends BaseGameRoom {
                     wordList.add(line.trim());
                 }
             }
-            LoggerUtil.INSTANCE.info("Loaded " + wordList.size() + " words from wordList");
+            LoggerUtil.INSTANCE.info("Loaded " + wordList.size() + " words.");
         } catch (IOException e) {
             LoggerUtil.INSTANCE.severe("Error loading wordlist.txt", e);
         }
@@ -63,11 +56,18 @@ public class GameRoom extends BaseGameRoom {
     protected void onClientAdded(ServerThread sp) {
         syncCurrentPhase(sp);
         syncReadyStatus(sp);
-        syncTurnStatus(sp);
-        // Sync current game state if in progress
-        if (currentPhase == Phase.IN_PROGRESS && currentBlanks != null) {
-            sp.sendMessage(Constants.DEFAULT_CLIENT_ID, "Word: " + currentBlanks.toString());
-            sp.sendMessage(Constants.DEFAULT_CLIENT_ID, "Strikes: " + strikes + "/" + MAX_STRIKES);
+        if (currentPhase != Phase.READY) {
+            // Fix: Sync who is currently taking a turn so late joiners see the green bar
+            clientsInRoom.values().forEach(client -> {
+               if(client.getClientId() == currentTurnClientId) {
+                   sp.sendTurnStatus(client.getClientId(), true);
+               }
+            });
+            syncPlayerPoints(sp);
+            if (currentBlanks != null) {
+                sp.sendMessage(Constants.DEFAULT_CLIENT_ID, "Word: " + currentBlanks.toString());
+                sp.sendMessage(Constants.DEFAULT_CLIENT_ID, "Strikes: " + strikes + "/" + MAX_STRIKES);
+            }
         }
     }
 
@@ -105,20 +105,13 @@ public class GameRoom extends BaseGameRoom {
             currentBlanks = new StringBuilder();
             for (int i = 0; i < currentWord.length(); i++) {
                 currentBlanks.append("_");
-                if (i < currentWord.length() - 1) {
-                    currentBlanks.append(" ");
-                }
+                if (i < currentWord.length() - 1) currentBlanks.append(" ");
             }
-            LoggerUtil.INSTANCE.info("The word is: " + currentWord); // Admin logging
-            
-            // IMPORTANT: Sending with "Word:" prefix so PlayView UI can parse it
             relay(null, "Word: " + currentBlanks.toString());
             relay(null, "Strikes: 0/" + MAX_STRIKES);
-        } else {
-            relay(null, "No words loaded!");
         }
 
-        relay(null, "Round " + round + " started");
+        sendGameEvent("Round " + round + " started");
         onTurnStart();
     }
 
@@ -127,7 +120,19 @@ public class GameRoom extends BaseGameRoom {
         resetTurnTimer();
         try {
             ServerThread currentPlayer = getNextPlayer();
-            relay(null, String.format("It's %s's turn", currentPlayer.getDisplayName()));
+            if (currentPlayer != null) {
+                sendGameEvent(String.format("It's %s's turn", currentPlayer.getDisplayName()));
+                
+                // --- GREEN BAR FIX START ---
+                // Tell ALL clients that 'currentPlayer' has the turn (Green Bar ON)
+                // And ensure everyone else is OFF.
+                clientsInRoom.values().forEach(client -> {
+                    client.sendTurnStatus(currentPlayer.getClientId(), true);
+                    // We don't need to manually reset others because UI resets on 'true' update usually,
+                    // but let's be safe and rely on the fact that only one is true at a time.
+                });
+                // --- GREEN BAR FIX END ---
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -136,6 +141,12 @@ public class GameRoom extends BaseGameRoom {
 
     @Override
     protected void onTurnEnd() {
+        // Reset the green bar for the person who just finished
+        if (currentTurnClientId != Constants.DEFAULT_CLIENT_ID) {
+             clientsInRoom.values().forEach(client -> {
+                client.sendTurnStatus(currentTurnClientId, false);
+            });
+        }
         resetTurnTimer();
         onTurnStart();
     }
@@ -144,7 +155,7 @@ public class GameRoom extends BaseGameRoom {
     protected void onRoundEnd() {
         resetRoundTimer();
         showScoreBoard();
-        if (round >= 3) { // Game over after 3 rounds
+        if (round >= 3) {
             onSessionEnd();
         } else {
             onRoundStart();
@@ -158,63 +169,52 @@ public class GameRoom extends BaseGameRoom {
         resetReadyStatus();
         resetTurnStatus();
         resetReadyTimer();
-        // Reset points
         clientsInRoom.values().forEach(c -> c.setPoints(0));
         changePhase(Phase.READY);
     }
 
-    // --- Handling Guesses ---
-
     public synchronized void handleGuessLetter(ServerThread sender, String letter) {
         if (letter == null || letter.length() != 1) return;
         letter = letter.toLowerCase();
-
         try {
-            validatePlayerTurn(sender);
-
-            boolean letterFound = false;
-            int pointsEarned = 0;
-
+            validateTurn(sender);
+            int pts = 0;
             if (currentWord.contains(letter)) {
-                letterFound = true;
-                char letterChar = letter.charAt(0);
+                char c = letter.charAt(0);
+                boolean reveal = false;
                 for (int i = 0; i < currentWord.length(); i++) {
-                    if (currentWord.charAt(i) == letterChar) {
+                    if (currentWord.charAt(i) == c) {
                         if (currentBlanks.charAt(i * 2) == '_') {
-                            currentBlanks.setCharAt(i * 2, letterChar);
-                            pointsEarned += 10;
+                            currentBlanks.setCharAt(i * 2, c);
+                            pts += 10;
+                            reveal = true;
                         }
                     }
                 }
-
-                sender.changePoints(pointsEarned);
-                
-                // Sync points to ALL clients using the new Baseline method
-                for (ServerThread client : clientsInRoom.values()) {
-                    client.sendPlayerPoints(sender.getClientId(), sender.getPoints());
-                }
-
-                relay(null, String.format("%s guessed '%s' (+%d pts)", sender.getDisplayName(), letter, pointsEarned));
-                relay(null, "Word: " + currentBlanks.toString()); // Update UI
-
-                if (!currentBlanks.toString().contains("_")) {
-                    relay(null, "The word was: " + currentWord + ". You win!");
-                    onRoundEnd();
-                    return;
+                if (reveal) {
+                    sender.changePoints(pts);
+                    syncPoints();
+                    relay(null, String.format("%s guessed '%s' (+%d pts)", sender.getDisplayName(), letter, pts));
+                    relay(null, "Word: " + currentBlanks.toString());
+                    if (!currentBlanks.toString().contains("_")) {
+                        relay(null, "Word solved: " + currentWord);
+                        onRoundEnd();
+                        return;
+                    }
+                } else {
+                     relay(null, String.format("%s guessed '%s' again", sender.getDisplayName(), letter));
                 }
             } else {
                 strikes++;
                 relay(null, sender.getDisplayName() + " guessed '" + letter + "' (Wrong)");
-                relay(null, "Strikes: " + strikes + "/" + MAX_STRIKES); // Update UI
-
+                relay(null, "Strikes: " + strikes + "/" + MAX_STRIKES);
                 if (strikes >= MAX_STRIKES) {
-                    relay(null, "Game Over. Word was: " + currentWord);
+                    relay(null, "Game Over. Word: " + currentWord);
                     onRoundEnd();
                     return;
                 }
             }
             onTurnEnd();
-
         } catch (Exception e) {
             sender.sendMessage(Constants.DEFAULT_CLIENT_ID, e.getMessage());
         }
@@ -222,31 +222,23 @@ public class GameRoom extends BaseGameRoom {
 
     public synchronized void handleGuessWord(ServerThread sender, String word) {
         if (word == null || word.isEmpty()) return;
-        word = word.toLowerCase();
-
         try {
-            validatePlayerTurn(sender);
-
+            validateTurn(sender);
             if (word.equalsIgnoreCase(currentWord)) {
-                int bonusPoints = 100;
+                int bonus = 100;
                 for (int i = 0; i < currentBlanks.length(); i++) {
-                    if (currentBlanks.charAt(i) == '_') bonusPoints += 10;
+                    if (currentBlanks.charAt(i) == '_') bonus += 10;
                 }
-                sender.changePoints(bonusPoints);
-                
-                for (ServerThread client : clientsInRoom.values()) {
-                    client.sendPlayerPoints(sender.getClientId(), sender.getPoints());
-                }
-
-                relay(null, String.format("%s guessed the word '%s' (+%d pts)!", sender.getDisplayName(), currentWord, bonusPoints));
+                sender.changePoints(bonus);
+                syncPoints();
+                relay(null, String.format("%s solved the word '%s' (+%d pts)!", sender.getDisplayName(), currentWord, bonus));
                 onRoundEnd();
             } else {
                 strikes++;
                 relay(null, sender.getDisplayName() + " guessed '" + word + "' (Wrong)");
                 relay(null, "Strikes: " + strikes + "/" + MAX_STRIKES);
-
                 if (strikes >= MAX_STRIKES) {
-                    relay(null, "Game Over. Word was: " + currentWord);
+                    relay(null, "Game Over. Word: " + currentWord);
                     onRoundEnd();
                 } else {
                     onTurnEnd();
@@ -259,42 +251,38 @@ public class GameRoom extends BaseGameRoom {
 
     public synchronized void handleSkip(ServerThread sender) {
         try {
-            validatePlayerTurn(sender);
-            relay(null, sender.getDisplayName() + " skipped their turn.");
+            validateTurn(sender);
+            relay(null, sender.getDisplayName() + " skipped turn.");
             onTurnEnd();
         } catch (Exception e) {
             sender.sendMessage(Constants.DEFAULT_CLIENT_ID, e.getMessage());
         }
     }
 
-    // Helper to consolidate checks
-    private void validatePlayerTurn(ServerThread sender) throws Exception {
+    private void validateTurn(ServerThread sender) throws Exception {
         checkPlayerInRoom(sender);
         checkCurrentPhase(sender, Phase.IN_PROGRESS);
         checkCurrentPlayer(sender.getClientId());
         checkIsReady(sender);
-        if (sender.didTakeTurn()) {
-            throw new Exception("You have already taken your turn.");
+        if (sender.didTakeTurn()) throw new Exception("Turn already taken");
+    }
+
+    private void syncPoints() {
+        for (ServerThread client : clientsInRoom.values()) {
+            for (ServerThread player : clientsInRoom.values()) {
+                client.sendPlayerPoints(player.getClientId(), player.getPoints());
+            }
         }
     }
 
     private void showScoreBoard() {
         List<ServerThread> players = new ArrayList<>(clientsInRoom.values());
         players.sort((p1, p2) -> Integer.compare(p2.getPoints(), p1.getPoints()));
-
         StringBuilder sb = new StringBuilder("Scoreboard:\n");
-        for (ServerThread player : players) {
-            sb.append(player.getDisplayName()).append(": ").append(player.getPoints()).append(" pts\n");
-        }
+        for (ServerThread p : players) sb.append(p.getDisplayName()).append(": ").append(p.getPoints()).append("\n");
         relay(null, sb.toString());
     }
-    
-    // Required boilerplate
-    private void resetTurnStatus() {
-        clientsInRoom.values().forEach(sp -> sp.setTookTurn(false));
-        clientsInRoom.values().forEach(ServerThread::sendResetTurnStatus);
-    }
-    
+
     private void setTurnOrder() {
         turnOrder = clientsInRoom.values().stream().filter(ServerThread::isReady).collect(Collectors.toList());
         Collections.shuffle(turnOrder);
@@ -302,65 +290,48 @@ public class GameRoom extends BaseGameRoom {
 
     private ServerThread getNextPlayer() {
         if (turnOrder.isEmpty()) return null;
-        int index = 0;
+        int idx = 0;
         if (currentTurnClientId != Constants.DEFAULT_CLIENT_ID) {
-            try {
-                ServerThread current = clientsInRoom.get(currentTurnClientId);
-                index = turnOrder.indexOf(current) + 1;
-            } catch (Exception e) {}
+            ServerThread curr = clientsInRoom.get(currentTurnClientId);
+            if (curr != null) idx = turnOrder.indexOf(curr) + 1;
         }
-        if (index >= turnOrder.size()) index = 0;
-        ServerThread next = turnOrder.get(index);
+        if (idx >= turnOrder.size()) idx = 0;
+        ServerThread next = turnOrder.get(idx);
         currentTurnClientId = next.getClientId();
         return next;
     }
 
-    // Handle incoming Turn action (generic)
-    protected void handleTurnAction(ServerThread currentUser, String exampleText) {
-       // We mostly use specific methods (Guess/Letter) but this is required by BaseGameRoom
-       // You could use this for "Skip" or just ignore it
+    private void checkCurrentPlayer(long id) throws NotPlayersTurnException {
+        if (currentTurnClientId != id) throw new NotPlayersTurnException("Not your turn");
     }
 
-    // Required by BaseGameRoom
+    private void resetTurnStatus() {
+        clientsInRoom.values().forEach(sp -> sp.setTookTurn(false));
+        clientsInRoom.values().forEach(ServerThread::sendResetTurnStatus);
+    }
+
+    private void syncPlayerPoints(ServerThread sp) {
+        clientsInRoom.values().forEach(p -> sp.sendPlayerPoints(p.getClientId(), p.getPoints()));
+    }
+
     private void syncTurnStatus(ServerThread sp) {
-        // Logic to sync turn status if needed
+        clientsInRoom.values().forEach(p -> sp.sendTurnStatus(p.getClientId(), p.didTakeTurn(), true));
     }
 
-    // --- MISSING HELPER METHODS ---
-
-    private void startRoundTimer() {
-        roundTimer = new TimedEvent(30, () -> onRoundEnd());
-        roundTimer.setTickCallback((time) -> {
-            sendCurrentTime(TimerType.ROUND, time);
-        });
+    private void startRoundTimer() { 
+        roundTimer = new TimedEvent(30, () -> onRoundEnd()); 
+        roundTimer.setTickCallback(t -> sendCurrentTime(TimerType.ROUND, t));
+    }
+    private void resetRoundTimer() { 
+        if(roundTimer!=null) { roundTimer.cancel(); roundTimer=null; sendCurrentTime(TimerType.ROUND, -1); } 
+    }
+    private void startTurnTimer() { 
+        turnTimer = new TimedEvent(30, () -> onTurnEnd()); 
+        turnTimer.setTickCallback(t -> sendCurrentTime(TimerType.TURN, t));
+    }
+    private void resetTurnTimer() { 
+        if(turnTimer!=null) { turnTimer.cancel(); turnTimer=null; sendCurrentTime(TimerType.TURN, -1); } 
     }
 
-    private void resetRoundTimer() {
-        if (roundTimer != null) {
-            roundTimer.cancel();
-            roundTimer = null;
-            sendCurrentTime(TimerType.ROUND, -1);
-        }
-    }
-
-    private void startTurnTimer() {
-        turnTimer = new TimedEvent(30, () -> onTurnEnd());
-        turnTimer.setTickCallback((time) -> {
-            sendCurrentTime(TimerType.TURN, time);
-        });
-    }
-
-    private void resetTurnTimer() {
-        if (turnTimer != null) {
-            turnTimer.cancel();
-            turnTimer = null;
-            sendCurrentTime(TimerType.TURN, -1);
-        }
-    }
-
-    private void checkCurrentPlayer(long clientId) throws NotPlayersTurnException {
-        if (currentTurnClientId != clientId) {
-            throw new NotPlayersTurnException("You are not the current player");
-        }
-    }
+    protected void handleTurnAction(ServerThread currentUser, String text) {}
 }
