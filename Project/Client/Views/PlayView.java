@@ -1,6 +1,11 @@
 package Project.Client.Views;
 
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.swing.JButton;
 import javax.swing.JPanel;
@@ -12,32 +17,104 @@ import javax.swing.SwingConstants;
 
 import Project.Client.Client;
 import Project.Client.Interfaces.IMessageEvents;
+import Project.Common.PayloadType;
 import Project.Common.Phase;
 
 public class PlayView extends JPanel implements IMessageEvents {
-    private final JPanel buttonPanel = new JPanel();
+    private final HangmanPanel hangmanPanel;
+    private final JLabel wordBlanks;
+    private final Map<String, JButton> letterButtons = new HashMap<>();
+    private final JTextField guessField;
 
     public PlayView(String name){
         this.setName(name);
+        setLayout(new BorderLayout());
 
-        // example user interaction
-        JButton doSomething = new JButton("Do Something");
-        doSomething.addActionListener(_ -> {
-            try {
-                Client.INSTANCE.sendDoTurn("example");
-            } catch (IOException e) {
-                e.printStackTrace();
+        //center portion adding stuff from HangmanPanel.java
+        JPanel center = new JPanel(new BorderLayout());
+        hangmanPanel = new HangmanPanel();
+        center.add(hangmanPanel,BorderLayout.CENTER);
+        
+        wordBlanks = new JLabel("Waiting");
+        //gemini told me to use this font specifically for proper alignment, personally i'd use Helvetica
+        wordBlanks.setFont(new Font("Monospaced", Font.BOLD,32));
+        wordBlanks.setBorder(new EmptyBorder(20, 0, 20, 0));
+        center.add(wordBlanks, BorderLayout.SOUTH);
+        add(center, BorderLayout.CENTER);
+
+        //bottom portion
+
+        JPanel bottom = new JPanel(new BorderLayout());
+
+       JPanel keys = new JPanel(new GridLayout(3, 9, 5, 5));
+        for (char c = 'A'; c <= 'Z'; c++) {
+            String l = String.valueOf(c);
+            JButton b = new JButton(l);
+            b.addActionListener(_ -> clickLetter(l, b));
+            keys.add(b);
+            letterButtons.put(l, b);
+        }
+        bottom.add(keys, BorderLayout.CENTER);
+
+
+        //creating letters on the game panel
+        //Word Guess Input
+        JPanel guess = new JPanel(new BorderLayout());
+        guessField = new JTextField();
+        JButton btn = new JButton("Guess Word");
+        btn.addActionListener(_ -> clickGuess());
+        guess.add(guessField, BorderLayout.CENTER);
+        guess.add(btn, BorderLayout.EAST);
+        bottom.add(guess, BorderLayout.SOUTH);
+        
+        add(bottom, BorderLayout.SOUTH);
+        Client.INSTANCE.registerCallback(this);
+    }
+    private void clickLetter(String l, JButton b) {
+        try {
+            b.setEnabled(false); // Immediate visual feedback
+            Client.INSTANCE.sendGameAction(l, PayloadType.GAME_LETTER);
+        } catch (IOException e) { e.printStackTrace(); }
+    }
+
+    private void clickGuess() {
+        try {
+            String t = guessField.getText().trim();
+            if( !t.isEmpty()) {
+                Client.INSTANCE.sendGameAction(t, PayloadType.GAME_GUESS);
+                guessField.setText("");
             }
-        });
-        buttonPanel.add(doSomething);
-        this.add(buttonPanel);
+        } catch (Exception e) {
+        }
     }
     public void changePhase(Phase phase){
         if (phase == Phase.READY) {
-            buttonPanel.setVisible(false);
+            setVisible(false);
+            reset();
         } else if (phase == Phase.IN_PROGRESS) {
-            buttonPanel.setVisible(true);
+            setVisible(true);
         }
     }
+
+    private void reset() {
+        if (hangmanPanel != null) hangmanPanel.setStrikes(0);
+        wordBlanks.setText("Waiting...");
+        letterButtons.values().forEach(b -> b.setEnabled(true));
+    }
     
+    @Override
+    public void onMessageReceive(long id, String msg) {
+        // We parse the server text messages to update the UI
+        if (msg.contains("Strikes:")) {
+            try {
+                // Extracts "3" from "Strikes: 3/6"
+                String val = msg.substring(msg.indexOf("Strikes:") + 8).split("/")[0].trim();
+                hangmanPanel.setStrikes(Integer.parseInt(val));
+            } catch (Exception e) {}
+        }
+        if (msg.contains("Word:")) {
+            wordBlanks.setText(msg.substring(msg.indexOf("Word:") + 5).trim());
+        }
+        if (msg.contains("New round")) reset();
+    }
 }

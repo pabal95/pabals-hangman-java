@@ -385,7 +385,7 @@ public enum Client {
 
     }
 
-    private void sendGameAction(String data, PayloadType type) throws IOException {
+    public void sendGameAction(String data, PayloadType type) throws IOException {
         //packaging the payload from the method parameters.
         Payload payload = new Payload();
         payload.setPayloadType(type);
