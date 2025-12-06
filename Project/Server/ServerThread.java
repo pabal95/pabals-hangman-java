@@ -284,6 +284,25 @@ public class ServerThread extends BaseServerThread {
                     sendMessage(Constants.DEFAULT_CLIENT_ID, "You must be in a GameRoom to do a turn");
                 }
                 break;
+            case GAME_LETTER:
+                // Pass the letter to the GameRoom
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleGuessLetter(this, incoming.getMessage());
+                }
+                break;
+            //adding this back in.
+            case GAME_GUESS:
+                // Pass the word guess to the GameRoom
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleGuessWord(this, incoming.getMessage());
+                }
+                break;
+            case GAME_SKIP:
+                // Pass the skip command to the GameRoom
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleSkip(this);
+                }
+                break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;
