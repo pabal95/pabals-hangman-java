@@ -123,7 +123,23 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
         if (msg.contains("Word:")) {
             wordBlanks.setText(msg.substring(msg.indexOf("Word:") + 5).trim());
         }
+
+        //purely for syncing 
+        if (msg.contains("guessed '")) {
+            try {
+                // Parse "Alice guessed 'A'..." to find the letter 'A'
+                int start = msg.indexOf("guessed '") + 9;
+                String letter = msg.substring(start, start + 1).toUpperCase();
+                
+                // Disable that button for everyone
+                if (letterButtons.containsKey(letter)) {
+                    letterButtons.get(letter).setEnabled(false);
+                }
+            } catch (Exception e) { }
+        }
+
         if (msg.contains("New round")) reset();
+
     }
 
     @Override
