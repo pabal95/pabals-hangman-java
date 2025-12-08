@@ -1,7 +1,5 @@
 package Project.Server;
 
-import java.util.List;
-
 import Project.Common.Constants;
 import Project.Common.LoggerUtil;
 import Project.Common.Phase;
@@ -10,6 +8,7 @@ import Project.Common.TimerType;
 import Project.Exceptions.NotReadyException;
 import Project.Exceptions.PhaseMismatchException;
 import Project.Exceptions.PlayerNotFoundException;
+import java.util.List;
 
 /**
  * No edits should be needed in this file, this prepares the core logic for the
@@ -138,7 +137,7 @@ public abstract class BaseGameRoom extends Room {
             resetReadyTimer();
         }
         if (readyTimer == null) {
-            readyTimer = new TimedEvent(30, () -> {
+            readyTimer = new TimedEvent(15, () -> {
                 // callback to trigger when ready expires
                 checkReadyStatus();
             });
