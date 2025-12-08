@@ -145,6 +145,13 @@ public class ServerThread extends BaseServerThread {
         return sendToClient(rp);
     }
 
+    public void sendHardMode(boolean isHardMode) {
+        Payload payload = new Payload();
+        payload.setPayloadType(PayloadType.GAME_HARDMODE);
+        payload.setMessage(isHardMode ? "true" : "false");
+        sendToClient(payload);
+    }
+
     public boolean sendRooms(List<String> rooms) {
         RoomResultPayload rrp = new RoomResultPayload();
         rrp.setRooms(rooms);

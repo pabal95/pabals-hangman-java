@@ -31,6 +31,9 @@ public class GameRoom extends BaseGameRoom {
     private final int MAX_STRIKES = 6;
     private Random random = new Random();
 
+    //adding hardmode again because I am following project proposal @ 4:59PM 12/8
+    private boolean isHardMode = false;
+
     public GameRoom(String name) {
         super(name);
         loadWordList();
@@ -272,6 +275,16 @@ public class GameRoom extends BaseGameRoom {
         }
     }
 
+    public synchronized void handleHardMode(ServerThread sender, boolean enabled) {
+        this.isHardMode = enabled;
+
+        clientsInRoom.values().forEach(client -> {
+            client.sendHardMode(enabled);
+        });
+
+        relay(null, "Hard Mode: " + (enabled ? "ON" : "OFF"));
+    }
+
     private void validateTurn(ServerThread sender) throws Exception {
         checkPlayerInRoom(sender);
         checkCurrentPhase(sender, Phase.IN_PROGRESS);
@@ -364,6 +377,5 @@ public class GameRoom extends BaseGameRoom {
     private void resetTurnTimer() { 
         if(turnTimer!=null) { turnTimer.cancel(); turnTimer=null; sendCurrentTime(TimerType.TURN, -1); } 
     }
-
     protected void handleTurnAction(ServerThread currentUser, String text) {}
 }

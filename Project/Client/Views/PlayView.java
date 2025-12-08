@@ -1,28 +1,22 @@
 package Project.Client.Views;
 
-import java.awt.BorderLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JPanel;
-import javax.swing.JLabel;
-import javax.swing.JTextField;
-import javax.swing.border.EmptyBorder;
-import javax.swing.SwingConstants;
-
-
 import Project.Client.Client;
 import Project.Client.Interfaces.IMessageEvents;
 import Project.Client.Interfaces.ITurnEvent;
 import Project.Common.PayloadType;
 import Project.Common.Phase;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
 
 public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
     private final HangmanPanel hangmanPanel;
@@ -32,7 +26,6 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
     private boolean isMyTurn = false;
 
     //pa478 @3:18 12/8/2025 adding the hardmode now 
-    private boolean isHardMode = false;
     private final javax.swing.JCheckBox hardModeToggle;
 
     public PlayView(String name){
@@ -72,13 +65,15 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
 
         //hardmode toggle 
         hardModeToggle = new JCheckBox("Hard Mode");
-        hardModeToggle.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                isHardMode = hardModeToggle.isSelected();
-            }
+       hardModeToggle.addActionListener(e -> {
+            try {
+                // Send the command to the server so EVERYONE gets updated
+                Client.INSTANCE.sendGameAction(
+                    hardModeToggle.isSelected() ? "true" : "false", 
+                    PayloadType.GAME_HARDMODE
+                );
+            } catch (IOException ex) { ex.printStackTrace(); }
         });
-        guess.add(hardModeToggle, BorderLayout.WEST);
         
         guessField = new JTextField();
         JButton btn = new JButton("Guess Word");
@@ -95,7 +90,7 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
         if (!isMyTurn) return; // STOP if not your turn
 
         try {
-            if (!isHardMode) {
+            if(!Client.INSTANCE.isHardMode()) {
                 b.setEnabled(false);
             }
             Client.INSTANCE.sendGameAction(l, PayloadType.GAME_LETTER);
@@ -150,7 +145,7 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
                 String letter = msg.substring(start, start + 1).toUpperCase();
                 
                 // Disable that button for everyone
-                if (letterButtons.containsKey(letter) && !isHardMode) {
+                if (letterButtons.containsKey(letter) && !Client.INSTANCE.isHardMode()) {
                     letterButtons.get(letter).setEnabled(false);
                 }
             } catch (Exception e) { }

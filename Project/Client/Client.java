@@ -67,6 +67,7 @@ public enum Client {
     // callback that updates the UI
     private static List<IClientEvents> events = new ArrayList<IClientEvents>();
     private String currentRoom;
+    private boolean isHardMode = false;
 
     private void error(String message) {
         LoggerUtil.INSTANCE.severe(TextFX.colorize(String.format("%s", message), Color.RED));
@@ -427,6 +428,10 @@ public enum Client {
      * @param name
      * @throws IOException
      */
+    //getter for hardmode.
+    public boolean isHardMode() {
+            return this.isHardMode;
+        }
     private void sendClientName(String name) throws IOException {
         ConnectionPayload payload = new ConnectionPayload();
         payload.setClientName(name);
@@ -515,6 +520,10 @@ public enum Client {
                 break;
             case ROOM_LIST:
                 processRoomsList(payload);
+                break;
+            case GAME_HARDMODE:
+                this.isHardMode = "true".equalsIgnoreCase(payload.getMessage());
+                LoggerUtil.INSTANCE.info(TextFX.colorize("Hard mode is now " + this.isHardMode, Color.YELLOW));
                 break;
             case PayloadType.READY:
                 processReadyStatus(payload, false);

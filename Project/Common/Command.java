@@ -19,7 +19,9 @@ public enum Command {
     GAME_GUESS("guess"),
     GAME_LETTER("letter"),
     GAME_SKIP("skip"),
+    GAME_HARDMODE("hardmode"),
     GAME_AWAY("away");
+    
 
     private static final HashMap<String, Command> BY_COMMAND = new HashMap<>();
     static {
