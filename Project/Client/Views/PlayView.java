@@ -3,11 +3,14 @@ package Project.Client.Views;
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
@@ -27,7 +30,10 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
     private final Map<String, JButton> letterButtons = new HashMap<>();
     private final JTextField guessField;
     private boolean isMyTurn = false;
+
+    //pa478 @3:18 12/8/2025 adding the hardmode now 
     private boolean isHardMode = false;
+    private final javax.swing.JCheckBox hardModeToggle;
 
     public PlayView(String name){
         this.setName(name);
@@ -63,6 +69,17 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
         //creating letters on the game panel
         //Word Guess Input
         JPanel guess = new JPanel(new BorderLayout());
+
+        //hardmode toggle 
+        hardModeToggle = new JCheckBox("Hard Mode");
+        hardModeToggle.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                isHardMode = hardModeToggle.isSelected();
+            }
+        });
+        guess.add(hardModeToggle, BorderLayout.WEST);
+        
         guessField = new JTextField();
         JButton btn = new JButton("Guess Word");
         btn.addActionListener(_ -> clickGuess());
@@ -72,6 +89,7 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
         
         add(bottom, BorderLayout.SOUTH);
         Client.INSTANCE.registerCallback(this);
+        
     }
     private void clickLetter(String l, JButton b) {
         if (!isMyTurn) return; // STOP if not your turn
@@ -132,7 +150,7 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
                 String letter = msg.substring(start, start + 1).toUpperCase();
                 
                 // Disable that button for everyone
-                if (letterButtons.containsKey(letter)) {
+                if (letterButtons.containsKey(letter) && !isHardMode) {
                     letterButtons.get(letter).setEnabled(false);
                 }
             } catch (Exception e) { }

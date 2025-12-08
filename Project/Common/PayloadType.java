@@ -30,4 +30,5 @@ public enum PayloadType {
        GAME_GUESS,
        GAME_LETTER,
        GAME_SKIP,
+       GAME_AWAY;
 }

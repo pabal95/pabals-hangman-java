@@ -7,6 +7,9 @@ public class User {
     private boolean tookTurn = false;
     private int points = 0;
 
+    //pa478 @ 3:38 12/8/2025 adding away status
+    private boolean isAway = false;
+
     /**
      * @return the points
      */
@@ -81,5 +84,14 @@ public class User {
      */
     public void setTookTurn(boolean tookTurn) {
         this.tookTurn = tookTurn;
+    }
+
+    //adding away status
+    public boolean isAway() {
+        return isAway;
+    }
+    
+    public void setAway(boolean isAway) {
+        this.isAway = isAway;
     }
 }

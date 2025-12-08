@@ -1,12 +1,5 @@
 package Project.Server;
 
-import java.net.Socket;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Consumer;
-import Project.Common.TextFX.Color;
-import Project.Common.TimerPayload;
-import Project.Common.TimerType;
 import Project.Common.ConnectionPayload;
 import Project.Common.Constants;
 import Project.Common.LoggerUtil;
@@ -18,6 +11,13 @@ import Project.Common.ReadyPayload;
 import Project.Common.RoomAction;
 import Project.Common.RoomResultPayload;
 import Project.Common.TextFX;
+import Project.Common.TextFX.Color;
+import Project.Common.TimerPayload;
+import Project.Common.TimerType;
+import java.net.Socket;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * A server-side representation of a single client
@@ -303,6 +303,15 @@ public class ServerThread extends BaseServerThread {
                     ((GameRoom) currentRoom).handleSkip(this);
                 }
                 break;
+                //serverthreading the game_away payload recieved.
+            case GAME_AWAY:
+                boolean isAway = "true".equalsIgnoreCase(incoming.getMessage());
+                this.user.setAway(isAway);
+
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleUserAway(this, isAway);
+                }
+                break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;
@@ -343,4 +352,12 @@ public class ServerThread extends BaseServerThread {
         // once receiving the desired client name the object is ready
         onInitializationComplete.accept(this);
     }
+
+    public boolean isAway() {
+        return this.user.isAway();
+    }
+    
+    public void setAway(boolean isAway) {
+        this.user.setAway(isAway);
+}
 }

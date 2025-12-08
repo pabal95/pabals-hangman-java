@@ -18,7 +18,8 @@ public enum Command {
     EXAMPLE_TURN("exampleturn"),
     GAME_GUESS("guess"),
     GAME_LETTER("letter"),
-    GAME_SKIP("skip");
+    GAME_SKIP("skip"),
+    GAME_AWAY("away");
 
     private static final HashMap<String, Command> BY_COMMAND = new HashMap<>();
     static {

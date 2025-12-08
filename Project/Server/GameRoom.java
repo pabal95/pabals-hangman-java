@@ -1,5 +1,11 @@
 package Project.Server;
 
+import Project.Common.Constants;
+import Project.Common.LoggerUtil;
+import Project.Common.Phase;
+import Project.Common.TimedEvent;
+import Project.Common.TimerType;
+import Project.Exceptions.NotPlayersTurnException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -9,13 +15,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
-
-import Project.Common.Constants;
-import Project.Common.LoggerUtil;
-import Project.Common.Phase;
-import Project.Common.TimedEvent;
-import Project.Common.TimerType;
-import Project.Exceptions.NotPlayersTurnException;
 
 public class GameRoom extends BaseGameRoom {
 
@@ -260,6 +259,19 @@ public class GameRoom extends BaseGameRoom {
         }
     }
 
+    //handling away
+    public synchronized void handleUserAway(ServerThread sender, boolean isAway) {
+        try {
+            relay(null, sender.getDisplayName() + " is now " + (isAway ? "Away" : "Back"));
+
+            if (isAway & sender.getClientId() == currentTurnClientId) {
+                onTurnEnd();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private void validateTurn(ServerThread sender) throws Exception {
         checkPlayerInRoom(sender);
         checkCurrentPhase(sender, Phase.IN_PROGRESS);
@@ -291,15 +303,34 @@ public class GameRoom extends BaseGameRoom {
 
     private ServerThread getNextPlayer() {
         if (turnOrder.isEmpty()) return null;
-        int idx = 0;
-        if (currentTurnClientId != Constants.DEFAULT_CLIENT_ID) {
-            ServerThread curr = clientsInRoom.get(currentTurnClientId);
-            if (curr != null) idx = turnOrder.indexOf(curr) + 1;
-        }
-        if (idx >= turnOrder.size()) idx = 0;
-        ServerThread next = turnOrder.get(idx);
-        currentTurnClientId = next.getClientId();
-        return next;
+        int attempts = 0;
+        // Loop until we find a player who is NOT away
+        do {
+            int idx = 0;
+            if (currentTurnClientId != Constants.DEFAULT_CLIENT_ID) {
+                // Find index of current player
+                for (int i = 0; i < turnOrder.size(); i++) {
+                    if (turnOrder.get(i).getClientId() == currentTurnClientId) {
+                        idx = i + 1;
+                        break;
+                    }
+                }
+            }
+            if (idx >= turnOrder.size()) idx = 0;
+            
+            ServerThread next = turnOrder.get(idx);
+            currentTurnClientId = next.getClientId();
+            
+            // If they are active (not away), they are the next player
+            if (!next.isAway()) {
+                return next; 
+            }
+            
+            // If they ARE away, the loop continues to the next person automatically
+            attempts++;
+        } while (attempts < turnOrder.size()); // Stop if everyone is away to prevent infinite loop
+
+        return null;
     }
 
     private void checkCurrentPlayer(long id) throws NotPlayersTurnException {
