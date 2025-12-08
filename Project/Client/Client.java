@@ -50,7 +50,7 @@ public enum Client {
         LoggerUtil.LoggerConfig config = new LoggerUtil.LoggerConfig();
         config.setFileSizeLimit(2048 * 1024); // 2MB
         config.setFileCount(1);
-        config.setLogLocation("client.log");
+        config.setLogLocation("Logs/client.log");
         // Set the logger configuration
         LoggerUtil.INSTANCE.setConfig(config);
     }

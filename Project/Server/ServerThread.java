@@ -319,6 +319,12 @@ public class ServerThread extends BaseServerThread {
                     ((GameRoom) currentRoom).handleUserAway(this, isAway);
                 }
                 break;
+            case GAME_HARDMODE:
+                boolean val = "true".equalsIgnoreCase(incoming.getMessage());
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleHardMode(this, val);
+                }
+                break;
             default:
                 LoggerUtil.INSTANCE.warning(TextFX.colorize("Unknown payload type received", Color.RED));
                 break;

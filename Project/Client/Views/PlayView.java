@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -26,7 +25,6 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
     private boolean isMyTurn = false;
 
     //pa478 @3:18 12/8/2025 adding the hardmode now 
-    private final javax.swing.JCheckBox hardModeToggle;
 
     public PlayView(String name){
         this.setName(name);
@@ -62,18 +60,6 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
         //creating letters on the game panel
         //Word Guess Input
         JPanel guess = new JPanel(new BorderLayout());
-
-        //hardmode toggle 
-        hardModeToggle = new JCheckBox("Hard Mode");
-       hardModeToggle.addActionListener(e -> {
-            try {
-                // Send the command to the server so EVERYONE gets updated
-                Client.INSTANCE.sendGameAction(
-                    hardModeToggle.isSelected() ? "true" : "false", 
-                    PayloadType.GAME_HARDMODE
-                );
-            } catch (IOException ex) { ex.printStackTrace(); }
-        });
         
         guessField = new JTextField();
         JButton btn = new JButton("Guess Word");

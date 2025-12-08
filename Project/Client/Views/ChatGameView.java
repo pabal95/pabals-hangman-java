@@ -1,15 +1,5 @@
 package Project.Client.Views;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.util.List;
-
-import javax.swing.BoxLayout;
-import javax.swing.JPanel;
-import javax.swing.JSplitPane;
-
 import Project.Client.CardViewName;
 import Project.Client.Client;
 import Project.Client.Interfaces.ICardControls;
@@ -17,11 +7,22 @@ import Project.Client.Interfaces.IPhaseEvent;
 import Project.Client.Interfaces.IRoomEvents;
 import Project.Common.Constants;
 import Project.Common.Phase;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.io.IOException;
+import java.util.List;
+import javax.swing.BoxLayout;
+import javax.swing.JCheckBox;
+import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 
 public class ChatGameView extends JPanel implements IRoomEvents, IPhaseEvent {
     private final ChatView chatView;
     private final GameView gameView;
     private final JSplitPane splitPane;
+    private JCheckBox hardModeToggle;
 
     public ChatGameView(ICardControls controls) {
         super();
@@ -54,6 +55,21 @@ public class ChatGameView extends JPanel implements IRoomEvents, IPhaseEvent {
         // Start with chat only (gameView hidden, all space to chat)
         showChatOnlyView();
         Client.INSTANCE.registerCallback(this);
+
+        //hard mode button on the ready screen.
+        hardModeToggle = new JCheckBox("Hard Mode");
+        hardModeToggle.addActionListener(e -> {
+            try {
+                Client.INSTANCE.sendGameAction(
+                    hardModeToggle.isSelected() ? "true" : "false", 
+                    Project.Common.PayloadType.GAME_HARDMODE
+                );
+            } catch (IOException ex) { ex.printStackTrace(); }
+        });
+        // Add it to the same panel as the Ready button
+        // (Assuming 'controlsPanel' or similar holds the ready button)
+        // You might need to check your variable name for the panel.
+        this.add(hardModeToggle);
     }
 
     /**
