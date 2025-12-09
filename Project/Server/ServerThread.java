@@ -1,21 +1,23 @@
 package Project.Server;
 
-import java.net.Socket;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Consumer;
-import Project.Common.TextFX.Color;
 import Project.Common.ConnectionPayload;
 import Project.Common.Constants;
 import Project.Common.LoggerUtil;
 import Project.Common.Payload;
 import Project.Common.PayloadType;
 import Project.Common.Phase;
+import Project.Common.PointsPayload;
 import Project.Common.ReadyPayload;
 import Project.Common.RoomAction;
 import Project.Common.RoomResultPayload;
 import Project.Common.TextFX;
-import Project.Common.PointsPayload;
+import Project.Common.TextFX.Color;
+import Project.Common.TimerPayload;
+import Project.Common.TimerType;
+import java.net.Socket;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * A server-side representation of a single client
@@ -56,6 +58,38 @@ public class ServerThread extends BaseServerThread {
     }
 
     // Start Send*() Methods
+    /**
+     * Syncs a specific client's points
+     * 
+     * @param clientId
+     * @param points
+     * @return
+     */
+    public boolean sendPlayerPoints(long clientId, int points) {
+        PointsPayload rp = new PointsPayload();
+        rp.setPoints(points);
+        rp.setClientId(clientId);
+        return sendToClient(rp);
+    }
+
+    public boolean sendGameEvent(String str) {
+        return sendMessage(Constants.GAME_EVENT_CHANNEL, str);
+    }
+
+    /**
+     * Syncs the current time of a specific TimerType
+     * 
+     * @param timerType
+     * @param time
+     * @return
+     */
+    public boolean sendCurrentTime(TimerType timerType, int time) {
+        TimerPayload tp = new TimerPayload();
+        tp.setTime(time);
+        tp.setTimerType(timerType);
+        return sendToClient(tp);
+    }
+
     public boolean sendResetTurnStatus() {
         ReadyPayload rp = new ReadyPayload();
         rp.setPayloadType(PayloadType.RESET_TURN);
@@ -111,6 +145,13 @@ public class ServerThread extends BaseServerThread {
         return sendToClient(rp);
     }
 
+    public void sendHardMode(boolean isHardMode) {
+        Payload payload = new Payload();
+        payload.setPayloadType(PayloadType.GAME_HARDMODE);
+        payload.setMessage(isHardMode ? "true" : "false");
+        sendToClient(payload);
+    }
+
     public boolean sendRooms(List<String> rooms) {
         RoomResultPayload rrp = new RoomResultPayload();
         rrp.setRooms(rooms);
@@ -125,7 +166,7 @@ public class ServerThread extends BaseServerThread {
     }
 
     protected boolean sendResetUserList() {
-        return sendClientInfo(Constants.DEFAULT_CLIENT_ID, null, RoomAction.JOIN);
+        return sendClientInfo(Constants.DEFAULT_CLIENT_ID, null, null, RoomAction.JOIN);
     }
 
     /**
@@ -136,8 +177,8 @@ public class ServerThread extends BaseServerThread {
      * @param action     RoomAction of Join or Leave
      * @return true for successful send
      */
-    protected boolean sendClientInfo(long clientId, String clientName, RoomAction action) {
-        return sendClientInfo(clientId, clientName, action, false);
+    protected boolean sendClientInfo(long clientId, String clientName, String roomName, RoomAction action) {
+        return sendClientInfo(clientId, clientName, roomName, action, false);
     }
 
     /**
@@ -150,7 +191,8 @@ public class ServerThread extends BaseServerThread {
      *                   sync)
      * @return true for successful send
      */
-    protected boolean sendClientInfo(long clientId, String clientName, RoomAction action, boolean isSync) {
+    protected boolean sendClientInfo(long clientId, String clientName, String roomName, RoomAction action,
+            boolean isSync) {
         ConnectionPayload payload = new ConnectionPayload();
         switch (action) {
             case JOIN:
@@ -167,6 +209,7 @@ public class ServerThread extends BaseServerThread {
         }
         payload.setClientId(clientId);
         payload.setClientName(clientName);
+        payload.setMessage(roomName);
         return sendToClient(payload);
     }
 
@@ -198,16 +241,6 @@ public class ServerThread extends BaseServerThread {
         payload.setMessage(message);
         payload.setClientId(clientId);
         return sendToClient(payload);
-    }
-
-    //pa478 @ 10:19PM making the message transmission to the Payload.
-    public boolean sendPoints(long clientId, int points) {
-        PointsPayload pp = new PointsPayload();
-        pp.setPayloadType(PayloadType.POINTS);
-        pp.setTargetClientId(clientId);
-        pp.setPoints(points);
-        return sendToClient(pp);
-
     }
 
     // End Send*() Methods
@@ -258,28 +291,38 @@ public class ServerThread extends BaseServerThread {
                     sendMessage(Constants.DEFAULT_CLIENT_ID, "You must be in a GameRoom to do a turn");
                 }
                 break;
-
-                //never timestamped my code for these cases, but pa478 @1:31PM 11/23/2025,
-                //made all the cases for the commands for each command commit on my github for evidence. 
             case GAME_LETTER:
-                try {
+                // Pass the letter to the GameRoom
+                if (currentRoom instanceof GameRoom) {
                     ((GameRoom) currentRoom).handleGuessLetter(this, incoming.getMessage());
-                } catch (Exception e) {
-                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java" + e.getMessage());
                 }
                 break;
-            case GAME_GUESS: 
-                try {
+            //adding this back in.
+            case GAME_GUESS:
+                // Pass the word guess to the GameRoom
+                if (currentRoom instanceof GameRoom) {
                     ((GameRoom) currentRoom).handleGuessWord(this, incoming.getMessage());
-                } catch (Exception e) {
-                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Check ServerThread.java" + e.getMessage());
                 }
                 break;
             case GAME_SKIP:
-                try {
+                // Pass the skip command to the GameRoom
+                if (currentRoom instanceof GameRoom) {
                     ((GameRoom) currentRoom).handleSkip(this);
-                } catch (Exception e) {
-                    sendMessage(Constants.DEFAULT_CLIENT_ID, "Error with skipping, check serverthread.java" + e.getMessage());
+                }
+                break;
+                //serverthreading the game_away payload recieved.
+            case GAME_AWAY:
+                boolean isAway = "true".equalsIgnoreCase(incoming.getMessage());
+                this.user.setAway(isAway);
+
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleUserAway(this, isAway);
+                }
+                break;
+            case GAME_HARDMODE:
+                boolean val = "true".equalsIgnoreCase(incoming.getMessage());
+                if (currentRoom instanceof GameRoom) {
+                    ((GameRoom) currentRoom).handleHardMode(this, val);
                 }
                 break;
             default:
@@ -305,9 +348,29 @@ public class ServerThread extends BaseServerThread {
         this.user.setTookTurn(tookTurn);
     }
 
+    protected int getPoints() {
+        return this.user.getPoints();
+    }
+
+    protected void setPoints(int points) {
+        this.user.setPoints(points);
+    }
+
+    protected void changePoints(int points) {
+        this.user.setPoints(this.user.getPoints() + points);
+    }
+
     @Override
     protected void onInitialized() {
         // once receiving the desired client name the object is ready
         onInitializationComplete.accept(this);
     }
+
+    public boolean isAway() {
+        return this.user.isAway();
+    }
+    
+    public void setAway(boolean isAway) {
+        this.user.setAway(isAway);
+}
 }
