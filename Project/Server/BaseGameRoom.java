@@ -4,9 +4,11 @@ import Project.Common.Constants;
 import Project.Common.LoggerUtil;
 import Project.Common.Phase;
 import Project.Common.TimedEvent;
+import Project.Common.TimerType;
 import Project.Exceptions.NotReadyException;
 import Project.Exceptions.PhaseMismatchException;
 import Project.Exceptions.PlayerNotFoundException;
+import java.util.List;
 
 /**
  * No edits should be needed in this file, this prepares the core logic for the
@@ -81,7 +83,19 @@ public abstract class BaseGameRoom extends Room {
         }
         // do the base Room class logic
         super.addClient(client);
-        onClientAdded(client);
+        new Thread() {
+            @Override
+            public void run() {
+                // sleep 100
+                try {
+                    Thread.sleep(100);
+                    onClientAdded(client);
+                } catch (InterruptedException e) {
+                    LoggerUtil.INSTANCE.severe("Thread sleep interrupted", e);
+                }
+            }
+        }.start();
+
     }
 
     @Override
@@ -109,6 +123,7 @@ public abstract class BaseGameRoom extends Room {
         if (readyTimer != null) {
             readyTimer.cancel();
             readyTimer = null;
+            sendCurrentTime(TimerType.READY, -1);
         }
     }
 
@@ -122,11 +137,14 @@ public abstract class BaseGameRoom extends Room {
             resetReadyTimer();
         }
         if (readyTimer == null) {
-            readyTimer = new TimedEvent(30, () -> {
+            readyTimer = new TimedEvent(15, () -> {
                 // callback to trigger when ready expires
                 checkReadyStatus();
             });
-            readyTimer.setTickCallback((time) -> System.out.println("Ready Timer: " + time));
+            readyTimer.setTickCallback((time) -> {
+                System.out.println("Ready Timer: " + time);
+                sendCurrentTime(TimerType.READY, time);
+            });
         }
     }
 
@@ -163,6 +181,46 @@ public abstract class BaseGameRoom extends Room {
     }
 
     // send/sync data to ServerThread(s)
+    protected void sendGameEvent(String str) {
+        sendGameEvent(str, null);
+    }
+
+    protected void sendGameEvent(String str, List<Long> targets) {
+        clientsInRoom.values().removeIf(spInRoom -> {
+            boolean canSend = false;
+            if (targets != null) {
+                if (targets.contains(spInRoom.getClientId())) {
+                    canSend = true;
+                }
+            } else {
+                canSend = true;
+            }
+            if (canSend) {
+                boolean failedToSend = !spInRoom.sendGameEvent(str);
+                if (failedToSend) {
+                    removeClient(spInRoom);
+                }
+                return failedToSend;
+            }
+            return false;
+        });
+    }
+
+    /**
+     * Note: due to log output, this will get really spammy
+     * 
+     * @param timerType
+     * @param time      the remaining time or -1 to cancel
+     */
+    protected void sendCurrentTime(TimerType timerType, int time) {
+        clientsInRoom.values().removeIf(spInRoom -> {
+            boolean failedToSend = !spInRoom.sendCurrentTime(timerType, time);
+            if (failedToSend) {
+                removeClient(spInRoom);
+            }
+            return failedToSend;
+        });
+    }
 
     /**
      * Syncs the current phase to a single client
