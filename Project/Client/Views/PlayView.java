@@ -105,7 +105,6 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
 
     private void reset() {
         if (hangmanPanel != null) hangmanPanel.setStrikes(0);
-        wordBlanks.setText("Waiting...");
         letterButtons.values().forEach(b -> b.setEnabled(true));
     }
     
@@ -137,7 +136,9 @@ public class PlayView extends JPanel implements IMessageEvents, ITurnEvent {
             } catch (Exception e) { }
         }
 
-        if (msg.contains("New round")) reset();
+        if (msg.contains("New round") || (msg.contains("Round") && msg.contains("started"))) {
+        reset();
+        }
 
     }
 

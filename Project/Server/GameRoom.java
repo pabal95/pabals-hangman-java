@@ -172,6 +172,7 @@ public class GameRoom extends BaseGameRoom {
         resetReadyStatus();
         resetTurnStatus();
         resetReadyTimer();
+        resetTurnTimer();
         clientsInRoom.values().forEach(c -> c.setPoints(0));
         changePhase(Phase.READY);
     }
