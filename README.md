@@ -1,1 +1,1 @@
-# pa478-it114-003-2025
+# Hangman, for Java. README will be updated soon!
